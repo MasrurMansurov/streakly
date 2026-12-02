@@ -50,13 +50,13 @@ export type Database = {
         Relationships: []
       }
       protocols: {
-        Row: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
+        Row: { block_days: number; join_until: string | null; mode: string; outcome: string; outcome_lag: number; season_days: number | null; season_end: string | null; season_start: string | null; slug: string }
         Insert: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
         Update: { block_days?: number; join_until?: string; outcome?: string; outcome_lag?: number; season_end?: string; season_start?: string; slug?: string }
         Relationships: []
       }
       experiments: {
-        Row: { created_at: string; id: string; joined_on: string; protocol: string; seed: string; user_id: string }
+        Row: { block_days: number; created_at: string; id: string; joined_on: string; outcome: string; outcome_lag: number; protocol: string; season_end: string; season_start: string; seed: string; user_id: string }
         Insert: { protocol: string; joined_on: string }
         Update: Record<string, never>
         Relationships: []

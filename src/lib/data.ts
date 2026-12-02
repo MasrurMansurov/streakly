@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { labLine, labProtocol, type LabLine } from "./lab"
+import { labLine, labProtocol, type LabLine, type Season } from "./lab"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
@@ -801,6 +801,8 @@ export type LabView = {
     me: null | {
       seed: string
       joinedOn: ISODate
+      /** my season, as stored on my experiment row when I joined */
+      season: Season
       /** "did it happen?" per night */
       followed: Map<ISODate, boolean>
       /** mood/energy ratings from the season (for the pairing and the reveal) */
@@ -821,7 +823,12 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
   if (!user) return { today, members: members ?? 0, viewer: null }
   if (user.isGuest) return { today, members: members ?? 0, viewer: { isGuest: true, me: null } }
 
-  const { data: e } = await supabase.from("experiments").select("id, seed, joined_on").eq("protocol", p.slug).eq("user_id", user.id).maybeSingle()
+  const { data: e } = await supabase
+    .from("experiments")
+    .select("id, seed, joined_on, season_start, season_end, outcome, outcome_lag, block_days")
+    .eq("protocol", p.slug)
+    .eq("user_id", user.id)
+    .maybeSingle()
   if (!e) return { today, members: members ?? 0, viewer: { isGuest: false, me: null } }
   const [{ data: nights }, { data: moods }, { data: reminders }] = await Promise.all([
     supabase.from("experiment_nights").select("night, followed").eq("experiment_id", e.id),
@@ -829,8 +836,8 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
       .from("daily_moods")
       .select("day, mood, energy")
       .eq("user_id", user.id)
-      .gte("day", p.start)
-      .lte("day", addDays(p.end, p.outcomeLag)),
+      .gte("day", e.season_start)
+      .lte("day", addDays(e.season_end as ISODate, e.outcome_lag)),
     supabase.from("reminder_settings").select("enabled").eq("user_id", user.id).maybeSingle(),
   ])
   return {
@@ -841,6 +848,14 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
       me: {
         seed: e.seed,
         joinedOn: e.joined_on as ISODate,
+        season: {
+          slug: p.slug,
+          start: e.season_start as ISODate,
+          end: e.season_end as ISODate,
+          outcome: e.outcome as Season["outcome"],
+          outcomeLag: e.outcome_lag as Season["outcomeLag"],
+          blockDays: e.block_days,
+        },
         followed: new Map((nights ?? []).map((n) => [n.night as ISODate, n.followed])),
         ratings: new Map((moods ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
         remindersOn: reminders?.enabled === true,

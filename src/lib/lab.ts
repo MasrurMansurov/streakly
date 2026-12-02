@@ -35,7 +35,12 @@ import { seededRandom, shuffle } from "./stats"
 export type Condition = "A" | "B"
 export type Outcome = "energy" | "mood"
 
-export type LabProtocol = {
+/**
+ * One person's season: what the analysis, Today and the push work from. It is a
+ * snapshot stored on the experiment row when the person joins (the database
+ * fills it in) — for the January pilot exactly the protocol's 1–31 January.
+ */
+export type Season = {
   slug: string
   outcome: Outcome
   /** 1: the night's effect is read on the next day's rating */
@@ -44,6 +49,10 @@ export type LabProtocol = {
   /** the first and the last night of the season */
   start: ISODate
   end: ISODate
+}
+
+/** A fixed protocol: one season for everyone, with a last day to join. */
+export type LabProtocol = Season & {
   /** the last day one can still join */
   joinUntil: ISODate
 }
@@ -69,7 +78,7 @@ const GRID_STEP = 0.05
 const GRID_MAX = 3
 
 /** Night indexes (0-based) grouped into blocks. */
-export function blocks(p: Pick<LabProtocol, "start" | "end" | "blockDays">): number[][] {
+export function blocks(p: Pick<Season, "start" | "end" | "blockDays">): number[][] {
   const nights = diffDays(p.start, p.end) + 1
   const out: number[][] = []
   for (let i = 0; i < nights; i += p.blockDays) out.push(Array.from({ length: Math.min(p.blockDays, nights - i) }, (_, k) => i + k))
@@ -85,7 +94,7 @@ function balancedLayout(nBlocks: number, random: () => number): Condition[] {
 }
 
 /** Each night's condition, from the seed (deterministic). */
-export function assignment(p: LabProtocol, seed: string): Condition[] {
+export function assignment(p: Season, seed: string): Condition[] {
   const bs = blocks(p)
   const layout = balancedLayout(bs.length, seededRandom(`lab:${p.slug}:${seed}`))
   const nights: Condition[] = []
@@ -94,7 +103,7 @@ export function assignment(p: LabProtocol, seed: string): Condition[] {
 }
 
 /** Tonight's condition, or null outside the season / before joining. */
-export function conditionOn(p: LabProtocol, seed: string, joinedOn: ISODate, day: ISODate): { night: number; total: number; condition: Condition } | null {
+export function conditionOn(p: Season, seed: string, joinedOn: ISODate, day: ISODate): { night: number; total: number; condition: Condition } | null {
   if (day < p.start || day > p.end || day < joinedOn) return null
   const night = diffDays(p.start, day)
   return { night: night + 1, total: diffDays(p.start, p.end) + 1, condition: assignment(p, seed)[night] }
@@ -104,7 +113,7 @@ export type Pair = { night: number; block: number; condition: Condition; value: 
 
 /** (night, next-day rating) pairs of one person's season so far. */
 export function pairs(
-  p: LabProtocol,
+  p: Season,
   seed: string,
   joinedOn: ISODate,
   ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>,
@@ -186,7 +195,7 @@ export type LabResult =
 const round2 = (x: number) => Math.round(x * 100) / 100
 
 /** The analysis of one person's season (or of what's in so far). */
-export function analyze(p: LabProtocol, seed: string, data: readonly Pair[], options: { rounds?: number } = {}): LabResult {
+export function analyze(p: Season, seed: string, data: readonly Pair[], options: { rounds?: number } = {}): LabResult {
   const nB = data.filter((d) => d.condition === "B").length
   const nA = data.length - nB
   if (Math.min(nA, nB) < MIN_PER_ARM) return { level: "notEnough", nA, nB }
@@ -228,7 +237,7 @@ export function analyze(p: LabProtocol, seed: string, data: readonly Pair[], opt
  * The envelope stays sealed until the last night's outcome is in: the day after
  * it, or that very day once it's rated (31 January's night → 1 or 2 February).
  */
-export function revealOpen(p: LabProtocol, ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>, today: ISODate): boolean {
+export function revealOpen(p: Season, ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>, today: ISODate): boolean {
   const lastOutcome = addDays(p.end, p.outcomeLag)
   if (today > lastOutcome) return true
   return today === lastOutcome && ratings.get(lastOutcome)?.[p.outcome] != null
@@ -253,16 +262,19 @@ export type LabLine =
   | { kind: "result"; slug: string }
 
 export function labLine(
-  p: LabProtocol,
+  protocol: LabProtocol,
   today: ISODate,
   me: null | {
     seed: string
     joinedOn: ISODate
+    /** my season (the row's snapshot); the protocol's dates when absent */
+    season?: Season
     followed: ReadonlyMap<ISODate, boolean>
     ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>
   }
 ): LabLine | null {
-  if (!me) return today <= p.joinUntil && diffDays(today, p.start) <= 31 ? { kind: "invite", slug: p.slug } : null
+  if (!me) return today <= protocol.joinUntil && diffDays(today, protocol.start) <= 31 ? { kind: "invite", slug: protocol.slug } : null
+  const p = me.season ?? protocol
   if (today < p.start) return { kind: "upcoming", slug: p.slug, daysTo: diffDays(today, p.start) }
   if (revealOpen(p, me.ratings, today)) return diffDays(addDays(p.end, p.outcomeLag), today) <= 14 ? { kind: "result", slug: p.slug } : null
   const tonight = conditionOn(p, me.seed, me.joinedOn, today)

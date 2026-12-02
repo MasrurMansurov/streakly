@@ -12,7 +12,7 @@ import { intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { getLab, type LabView } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
-import { analyze, assignment, conditionOn, LAB_PROTOCOLS, labProtocol, pairs, revealOpen, type LabProtocol } from "@/lib/lab"
+import { analyze, assignment, conditionOn, LAB_PROTOCOLS, labProtocol, pairs, revealOpen, type LabProtocol, type Season } from "@/lib/lab"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
 import { typo } from "@/lib/typography"
@@ -178,10 +178,11 @@ async function Participation({ p, t, locale }: { p: LabProtocol; t: T["t"]; loca
       </div>
     )
   }
-  return <MySeason p={p} view={view} me={viewer.me} t={t} locale={locale} />
+  // my own season, as stored when I joined (the analysis is computed on it)
+  return <MySeason p={viewer.me.season} view={view} me={viewer.me} t={t} locale={locale} />
 }
 
-function MySeason({ p, view, me, t, locale }: { p: LabProtocol; view: LabView; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; t: T["t"]; locale: Locale }) {
+function MySeason({ p, view, me, t, locale }: { p: Season; view: LabView; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const { today } = view
   const tonight = conditionOn(p, me.seed, me.joinedOn, today)
@@ -226,7 +227,7 @@ function MySeason({ p, view, me, t, locale }: { p: LabProtocol; view: LabView; m
 }
 
 /** The nights so far: plain = as usual, hatched = phone outside; faint until the morning is rated. Future nights aren't shown. */
-function Strip({ p, me, today, t }: { p: LabProtocol; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; today: ISODate; t: T["t"] }) {
+function Strip({ p, me, today, t }: { p: Season; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; today: ISODate; t: T["t"] }) {
   const l = t.lab
   const conditions = assignment(p, me.seed)
   const nights = conditions
@@ -261,7 +262,7 @@ function Strip({ p, me, today, t }: { p: LabProtocol; me: NonNullable<NonNullabl
   )
 }
 
-function Result({ p, me, data, t, locale }: { p: LabProtocol; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; data: ReturnType<typeof pairs>; t: T["t"]; locale: Locale }) {
+function Result({ p, me, data, t, locale }: { p: Season; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; data: ReturnType<typeof pairs>; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const r = analyze(p, me.seed, data)
   const one = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 })

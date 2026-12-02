@@ -290,10 +290,11 @@ type LabNight = { kind: "night"; night: number; total: number; condition: "A" | 
  */
 async function labTonight(userId: string, localDate: string): Promise<LabNight | null> {
   const rows = await sql<{ slug: string; seed: string; joined_on: string; start: string; end: string; block_days: number; outcome: string; outcome_lag: number }[]>`
-    select p.slug, e.seed, e.joined_on::text, p.season_start::text as start, p.season_end::text as "end", p.block_days, p.outcome, p.outcome_lag
-    from public.experiments e join public.protocols p on p.slug = e.protocol
+    -- the person's own season, stored on their experiment row when they joined
+    select e.protocol as slug, e.seed, e.joined_on::text, e.season_start::text as start, e.season_end::text as "end", e.block_days, e.outcome, e.outcome_lag
+    from public.experiments e
     where e.user_id = ${userId}
-      and ${localDate}::date between greatest(p.season_start, e.joined_on) and p.season_end + p.outcome_lag`
+      and ${localDate}::date between greatest(e.season_start, e.joined_on) and e.season_end + e.outcome_lag`
   const e = rows[0]
   if (!e) return null
   const [rating] = await sql<{ value: number | null }[]>`
