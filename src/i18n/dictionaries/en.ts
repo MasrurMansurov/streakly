@@ -1173,6 +1173,8 @@ export const en = {
     dataTitle: "Your data",
     dataSub: "Download everything you've logged, or delete your account.",
     export: "Export CSV",
+    exportJson: "Export JSON",
+    exportJsonHint: "CSV opens in a spreadsheet. JSON is the open format with every change to a check-in, for scripts and other apps.",
     exported: "Export downloaded",
     deleteTitle: "Delete account",
     deleteSub: "Permanently removes your profile, habits, check-ins, notes and followers. This can't be undone.",

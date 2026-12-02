@@ -27,6 +27,51 @@ export type ExportResult = { ok: true; filename: string; csv: string } | { ok: f
  * Every check-in (with its note) as CSV; habits without check-ins get one empty
  * row. After a blank line, a second table: the mood and energy ratings per day.
  */
+export type JsonExportResult = { ok: true; filename: string; json: string } | { ok: false; error: string }
+
+/**
+ * The open export: every habit and every change to a check-in, oldest first,
+ * in the documented `streakly.checkins/v0` shape (docs/export-format.md).
+ */
+export async function exportMyEvents(): Promise<JsonExportResult> {
+  const { t } = await getActionT()
+  const user = await getCurrentUser()
+  if (!user) return { ok: false, error: t.validation.notSignedIn }
+  const supabase = await createClient()
+  try {
+    const [habits, events] = await Promise.all([
+      all((a, b) =>
+        supabase
+          .from("habits")
+          .select("id, name, target_per_week, created_at, archived_at")
+          .eq("user_id", user.id)
+          .order("position")
+          .range(a, b)
+      ),
+      all((a, b) =>
+        supabase.from("checkin_events").select("habit_id, day, kind, source, created_at").eq("user_id", user.id).order("id").range(a, b)
+      ),
+    ])
+    const body = {
+      format: "streakly.checkins/v0",
+      exported_at: new Date().toISOString(),
+      habits: habits.map((h) => ({
+        id: h.id,
+        name: h.name,
+        times_per_week: h.target_per_week,
+        created_on: h.created_at.slice(0, 10),
+        archived_on: h.archived_at?.slice(0, 10) ?? null,
+      })),
+      events: events.map((e) => ({ habit_id: e.habit_id, day: e.day, kind: e.kind, source: e.source, at: e.created_at })),
+    }
+    const today = new Date().toISOString().slice(0, 10)
+    return { ok: true, filename: `streakly-${today}.json`, json: JSON.stringify(body, null, 2) }
+  } catch (e) {
+    console.error("json export failed", e instanceof Error ? e.message : e)
+    return { ok: false, error: t.common.somethingWrong }
+  }
+}
+
 export async function exportMyData(): Promise<ExportResult> {
   const { t } = await getActionT()
   const user = await getCurrentUser()

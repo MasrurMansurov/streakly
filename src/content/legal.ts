@@ -22,7 +22,7 @@ const privacy: Record<Locale, LegalDoc> = {
         items: [
           "Account: your email address and a securely hashed password, or your basic GitHub/Google profile (name, email, avatar) if you sign in with them.",
           "Profile: username, display name, bio, profile photo and whether your profile is public.",
-          "Your activity: habits, check-ins, notes on check-ins and the people you follow.",
+          "Your activity: habits, check-ins, notes on check-ins and the people you follow. Every change to a check-in (made, made as the mini version, taken back, and whether it came from the app, a notification or steps) is kept as a log; only you see it, and it is in your JSON export.",
           "How you feel: the mood and energy ratings (1–5) you give a day. Only you see them; they are used to compare days with and without a habit.",
           "Experiments (Streakly Lab), if you join one: which experiment, the day you joined, the random layout of your nights and your optional \"did it happen?\" answers. Only you see them; your result is worked out from them and your ratings.",
           "Profile rewards: the occasional banner or accent color you receive after a check-in, and the day you got it.",
@@ -105,7 +105,7 @@ const privacy: Record<Locale, LegalDoc> = {
         items: [
           "Аккаунт: email и надёжно захешированный пароль либо базовый профиль GitHub/Google (имя, email, аватар), если вы входите через них.",
           "Профиль: имя пользователя, отображаемое имя, описание, фото и настройка публичности.",
-          "Ваша активность: привычки, отметки, заметки к отметкам и люди, на которых вы подписаны.",
+          "Ваша активность: привычки, отметки, заметки к отметкам и люди, на которых вы подписаны. Каждое изменение отметки (поставлена, поставлена мини-версией, снята, и откуда — из приложения, уведомления или шагов) хранится как журнал; его видите только вы, и он входит в экспорт JSON.",
           "Самочувствие: оценки настроения и энергии (1–5), которые вы ставите дню. Их видите только вы; они нужны, чтобы сравнить дни с привычкой и без неё.",
           "Опыты (Streakly Lab), если вы участвуете: какой опыт, день вступления, случайная раскладка ваших ночей и необязательные ответы «получилось». Их видите только вы; по ним и вашим оценкам считается ваш результат.",
           "Награды профиля: баннер или цвет акцента, который изредка приходит после отметки, и день, когда он пришёл.",

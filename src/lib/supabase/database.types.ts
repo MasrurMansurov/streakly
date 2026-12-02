@@ -43,6 +43,12 @@ export type Database = {
         Update: { created_at?: string; end_date?: string; id?: string; is_public?: boolean; owner_id?: string | null; slug?: string | null; stake?: string | null; start_date?: string; title?: string }
         Relationships: []
       }
+      checkin_events: {
+        Row: { created_at: string; day: string; habit_id: string; id: number; kind: string; source: string; user_id: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       protocols: {
         Row: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
         Insert: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
@@ -545,6 +551,10 @@ export type Database = {
           score: number
           username: string
         }[]
+      }
+      checkin_from_notification: {
+        Args: { p_habit: string; p_day: string }
+        Returns: boolean
       }
       protocol_members: {
         Args: { p_slug: string }

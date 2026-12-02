@@ -40,9 +40,8 @@ export async function POST(request: NextRequest) {
     .maybeSingle()
   if (!habit) return Response.json({ error: "not found" }, { status: 404 })
 
-  const { error } = await supabase
-    .from("habit_logs")
-    .upsert({ habit_id: habitId, log_date: today }, { onConflict: "habit_id,log_date", ignoreDuplicates: true })
+  // the same insert as the app, marked in the check-in log as coming from a notification
+  const { error } = await supabase.rpc("checkin_from_notification", { p_habit: habitId, p_day: today })
   if (error) {
     console.error("one-tap check-in failed", error.code, error.message)
     return Response.json({ error: "check-in failed" }, { status: 500 })
