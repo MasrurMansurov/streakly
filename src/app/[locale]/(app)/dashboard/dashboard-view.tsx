@@ -33,6 +33,8 @@ import { FeelingCard } from "./feeling-card"
 import type { Challenge } from "@/lib/challenges"
 import { isAnnounced, OPEN_CHALLENGE, type OpenLine } from "@/lib/open-challenge"
 import type { RewardItem } from "@/lib/profile-style"
+import type { LabLine as LabLineData } from "@/lib/lab"
+import { LabLine } from "@/components/lab/lab-line"
 import { ChallengesCard } from "@/components/challenges/challenges-card"
 import type { Pause, Repair } from "@/lib/data"
 import { findInsights } from "@/lib/insights"
@@ -69,6 +71,8 @@ type Props = {
   challenges: Challenge[]
   /** the open challenge line (a month before it starts until it ends) */
   openChallenge?: OpenLine | null
+  /** the Lab experiment line (lib/lab.ts labLine) */
+  lab?: LabLineData | null
   repairs: Repair[]
   pauses: Pause[]
   strength: Record<string, { week: ISODate; score: number }[]>
@@ -81,7 +85,7 @@ type Props = {
 
 type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 
-export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null }: Props) {
+export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null, lab = null }: Props) {
   const { locale, t } = useI18n()
   const openLine = openChallenge && isAnnounced(openChallenge, today) ? <OpenChallengeLine line={openChallenge} /> : null
   const router = useRouter()
@@ -441,6 +445,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           </Card>
           {/* someone who signed up from the challenge page starts here, with no habits yet: the way back */}
           {openLine}
+          {lab && <LabLine line={lab} />}
         </>
       ) : (
         <>
@@ -559,6 +564,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           )}
 
           {openLine}
+          {lab && <LabLine line={lab} />}
 
           <Link
             href="/progress"

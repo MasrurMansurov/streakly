@@ -19,6 +19,8 @@ const EVENTS = [
   "open_challenge_joined",
   "fresh_start_shown",
   "fresh_start_acted",
+  "experiment_joined",
+  "experiment_revealed",
 ] as const
 export type GrowthEvent = (typeof EVENTS)[number]
 

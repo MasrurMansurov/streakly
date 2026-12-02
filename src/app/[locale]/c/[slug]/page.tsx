@@ -12,6 +12,7 @@ import { getT } from "@/i18n/server"
 import { getOpenChallenge, type OpenChallengeView } from "@/lib/data"
 import { addDays, type ISODate } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
+import { PHONE_NIGHT } from "@/lib/lab"
 import { isOpenChallenge, OPEN_CHALLENGES, type OpenBoard } from "@/lib/open-challenge"
 import { indexableMetadata, SITE_URL } from "@/lib/seo"
 import { typo } from "@/lib/typography"
@@ -97,6 +98,12 @@ async function OpenChallenge({ slug }: { slug: string }) {
         </div>
         <Board board={board} labels={c} locale={locale} />
       </section>
+
+      <p className="text-sm">
+        <Link href={`/lab/${PHONE_NIGHT.slug}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          {t.lab.alsoLab}
+        </Link>
+      </p>
     </>
   )
 }

@@ -43,6 +43,24 @@ export type Database = {
         Update: { created_at?: string; end_date?: string; id?: string; is_public?: boolean; owner_id?: string | null; slug?: string | null; stake?: string | null; start_date?: string; title?: string }
         Relationships: []
       }
+      protocols: {
+        Row: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
+        Insert: { block_days: number; join_until: string; outcome: string; outcome_lag: number; season_end: string; season_start: string; slug: string }
+        Update: { block_days?: number; join_until?: string; outcome?: string; outcome_lag?: number; season_end?: string; season_start?: string; slug?: string }
+        Relationships: []
+      }
+      experiments: {
+        Row: { created_at: string; id: string; joined_on: string; protocol: string; seed: string; user_id: string }
+        Insert: { protocol: string; joined_on: string }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      experiment_nights: {
+        Row: { experiment_id: string; followed: boolean; night: string; updated_at: string }
+        Insert: { experiment_id: string; followed: boolean; night: string; updated_at?: string }
+        Update: { followed?: boolean; updated_at?: string }
+        Relationships: []
+      }
       profile_rewards: {
         Row: { created_at: string; given_on: string; item: string; user_id: string }
         Insert: { created_at?: string; given_on: string; item: string; user_id: string }
@@ -527,6 +545,10 @@ export type Database = {
           score: number
           username: string
         }[]
+      }
+      protocol_members: {
+        Args: { p_slug: string }
+        Returns: number
       }
       grant_surprise: {
         Args: { p_today: string }

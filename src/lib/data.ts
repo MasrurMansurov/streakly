@@ -9,6 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
+import { labLine, labProtocol, type LabLine } from "./lab"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
@@ -788,4 +789,66 @@ export async function getOpenChallengeLine(slug: string): Promise<OpenLine | nul
           .lte("log_date", today < t.end ? today : t.end)
       : { count: 0 }
   return { ...t, joined: true, days: count ?? 0 }
+}
+
+export type LabView = {
+  today: ISODate
+  members: number
+  /** null: signed out */
+  viewer: null | {
+    isGuest: boolean
+    /** my part, if I joined */
+    me: null | {
+      seed: string
+      joinedOn: ISODate
+      /** "did it happen?" per night */
+      followed: Map<ISODate, boolean>
+      /** mood/energy ratings from the season (for the pairing and the reveal) */
+      ratings: Map<ISODate, { mood: number | null; energy: number | null }>
+    }
+  }
+}
+
+/** An experiment page and the Today line: the count for everyone, my part when signed in. */
+export const getLab = cache(async (slug: string): Promise<LabView | null> => {
+  const p = labProtocol(slug)
+  if (!p) return null
+  const user = await getCurrentUser() // the session first (it's what makes the page request-time)
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: members } = await supabase.rpc("protocol_members", { p_slug: p.slug })
+  if (!user) return { today, members: members ?? 0, viewer: null }
+  if (user.isGuest) return { today, members: members ?? 0, viewer: { isGuest: true, me: null } }
+
+  const { data: e } = await supabase.from("experiments").select("id, seed, joined_on").eq("protocol", p.slug).eq("user_id", user.id).maybeSingle()
+  if (!e) return { today, members: members ?? 0, viewer: { isGuest: false, me: null } }
+  const [{ data: nights }, { data: moods }] = await Promise.all([
+    supabase.from("experiment_nights").select("night, followed").eq("experiment_id", e.id),
+    supabase
+      .from("daily_moods")
+      .select("day, mood, energy")
+      .eq("user_id", user.id)
+      .gte("day", p.start)
+      .lte("day", addDays(p.end, p.outcomeLag)),
+  ])
+  return {
+    today,
+    members: members ?? 0,
+    viewer: {
+      isGuest: false,
+      me: {
+        seed: e.seed,
+        joinedOn: e.joined_on as ISODate,
+        followed: new Map((nights ?? []).map((n) => [n.night as ISODate, n.followed])),
+        ratings: new Map((moods ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
+      },
+    },
+  }
+})
+
+/** The experiment line on Today (plain data for the client). */
+export async function getLabLine(slug: string): Promise<LabLine | null> {
+  const p = labProtocol(slug)
+  const view = await getLab(slug)
+  if (!p || !view?.viewer || view.viewer.isGuest) return null
+  return labLine(p, view.today, view.viewer.me)
 }

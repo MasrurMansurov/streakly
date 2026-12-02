@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { addDays, type ISODate } from "./dates"
-import { analyze, assignment, blocks, conditionOn, pairs, PHONE_NIGHT, revealOpen } from "./lab"
+import { analyze, assignment, blocks, conditionOn, labLine, pairs, PHONE_NIGHT, revealOpen } from "./lab"
 import { seededRandom } from "./stats"
 
 const P = PHONE_NIGHT
@@ -126,5 +126,40 @@ describe("the sealed envelope", () => {
     expect(revealOpen(P, none, "2027-02-01")).toBe(false)
     expect(revealOpen(P, rated, "2027-02-01")).toBe(true)
     expect(revealOpen(P, none, "2027-02-02")).toBe(true)
+  })
+})
+
+describe("the Today line", () => {
+  const me = (over: Partial<{ followed: Map<ISODate, boolean>; ratings: Ratings }> = {}) => ({
+    seed: "line",
+    joinedOn: "2026-12-10" as ISODate,
+    followed: over.followed ?? new Map<ISODate, boolean>(),
+    ratings: over.ratings ?? new Map(),
+  })
+
+  it("invites from a month before the start until joining closes; nothing after", () => {
+    expect(labLine(P, "2026-11-30", null)).toBeNull()
+    expect(labLine(P, "2026-12-02", null)).toEqual({ kind: "invite", slug: "phone-night" })
+    expect(labLine(P, "2027-01-10", null)?.kind).toBe("invite")
+    expect(labLine(P, "2027-01-11", null)).toBeNull()
+  })
+
+  it("before the start: days to go", () => {
+    expect(labLine(P, "2026-12-30", me())).toEqual({ kind: "upcoming", slug: "phone-night", daysTo: 2 })
+  })
+
+  it("in the season: tonight's condition, a reminder to rate the morning, and last night's question", () => {
+    const line = labLine(P, "2027-01-05", me())
+    expect(line).toMatchObject({ kind: "night", night: 5, total: 31, tonight: assignment(P, "line")[4], rateMorning: true })
+    const rated = labLine(P, "2027-01-05", me({ ratings: new Map([["2027-01-05", { mood: null, energy: 4 }]]) }))
+    expect(rated).toMatchObject({ rateMorning: false })
+    const lastB = assignment(P, "line")[3] === "B"
+    expect(line?.kind === "night" && line.lastNightB !== null).toBe(lastB)
+  })
+
+  it("after the last night: waiting for the morning, then the result (for two weeks)", () => {
+    expect(labLine(P, "2027-02-01", me())).toEqual({ kind: "waiting", slug: "phone-night" })
+    expect(labLine(P, "2027-02-02", me())).toEqual({ kind: "result", slug: "phone-night" })
+    expect(labLine(P, "2027-02-20", me())).toBeNull()
   })
 })

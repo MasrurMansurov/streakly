@@ -5,7 +5,8 @@ import { Suspense } from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { evaluateAchievements } from "@/lib/achievements"
-import { getChallenges, getDashboardData, getOpenChallengeLine, getPacts, getRecentCheers } from "@/lib/data"
+import { getChallenges, getDashboardData, getLabLine, getOpenChallengeLine, getPacts, getRecentCheers } from "@/lib/data"
+import { PHONE_NIGHT } from "@/lib/lab"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 
 import { DashboardView } from "./dashboard-view"
@@ -23,13 +24,14 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  const [{ habits, logs, today, profile, archivedCount, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, pacts, challenges, cheers, openChallenge] =
+  const [{ habits, logs, today, profile, archivedCount, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, pacts, challenges, cheers, openChallenge, lab] =
     await Promise.all([
     getDashboardData(),
     getPacts(),
     getChallenges(),
     getRecentCheers(),
     getOpenChallengeLine(OPEN_CHALLENGE),
+    getLabLine(PHONE_NIGHT.slug),
   ])
   return (
     <DashboardView
@@ -50,6 +52,7 @@ async function Dashboard() {
       cheers={cheers}
       spareRepairs={spareRepairs}
       openChallenge={openChallenge}
+      lab={lab}
     />
   )
 }

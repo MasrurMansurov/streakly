@@ -233,3 +233,50 @@ export function revealOpen(p: LabProtocol, ratings: ReadonlyMap<ISODate, { mood:
   if (today > lastOutcome) return true
   return today === lastOutcome && ratings.get(lastOutcome)?.[p.outcome] != null
 }
+
+/** What Today shows for an experiment (computed on the server, plain data). */
+export type LabLine =
+  | { kind: "invite"; slug: string }
+  | { kind: "upcoming"; slug: string; daysTo: number }
+  | {
+      kind: "night"
+      slug: string
+      night: number
+      total: number
+      tonight: Condition
+      /** last night's outcome (this morning's rating) is still missing */
+      rateMorning: boolean
+      /** last night was a "B" night: ask whether it happened (null = not answered) */
+      lastNightB: { day: ISODate; followed: boolean | null } | null
+    }
+  | { kind: "waiting"; slug: string }
+  | { kind: "result"; slug: string }
+
+export function labLine(
+  p: LabProtocol,
+  today: ISODate,
+  me: null | {
+    seed: string
+    joinedOn: ISODate
+    followed: ReadonlyMap<ISODate, boolean>
+    ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>
+  }
+): LabLine | null {
+  if (!me) return today <= p.joinUntil && diffDays(today, p.start) <= 31 ? { kind: "invite", slug: p.slug } : null
+  if (today < p.start) return { kind: "upcoming", slug: p.slug, daysTo: diffDays(today, p.start) }
+  if (revealOpen(p, me.ratings, today)) return diffDays(addDays(p.end, p.outcomeLag), today) <= 14 ? { kind: "result", slug: p.slug } : null
+  const tonight = conditionOn(p, me.seed, me.joinedOn, today)
+  const yesterday = addDays(today, -1)
+  const last = conditionOn(p, me.seed, me.joinedOn, yesterday)
+  const rateMorning = last !== null && me.ratings.get(addDays(yesterday, p.outcomeLag))?.[p.outcome] == null
+  if (!tonight) return { kind: "waiting", slug: p.slug } // the season is over, the last morning isn't rated yet
+  return {
+    kind: "night",
+    slug: p.slug,
+    night: tonight.night,
+    total: tonight.total,
+    tonight: tonight.condition,
+    rateMorning,
+    lastNightB: last?.condition === "B" ? { day: yesterday, followed: me.followed.get(yesterday) ?? null } : null,
+  }
+}

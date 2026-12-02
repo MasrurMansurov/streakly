@@ -57,6 +57,7 @@ export default async function globalSetup() {
     ["follows", supabase.from("follows").delete({ count: "exact" }).eq("follower_id", me)],
     ["pauses", supabase.from("pauses").delete({ count: "exact" }).eq("user_id", me)],
     ["moods", supabase.from("daily_moods").delete({ count: "exact" }).eq("user_id", me)],
+    ["experiments", supabase.from("experiments").delete({ count: "exact" }).eq("user_id", me)],
     // last: removes check-ins, notes, steps, repairs and reminders with them
     ["habits", supabase.from("habits").delete({ count: "exact" }).eq("user_id", me)],
   ]
