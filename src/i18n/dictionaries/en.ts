@@ -831,6 +831,22 @@ export const en = {
     rematch: "Rematch",
     empty: "No challenges yet. Start one with friends — competition keeps habits going.",
   },
+  freshStart: {
+    title: {
+      year: "A new year starts today",
+      month: "A new month starts today",
+      break: "Your break is over, and today is a clean page",
+      week: "A new week starts today",
+    },
+    text: "A good day to bring back habits that went quiet. Start one today, or let go of the one you don't need anymore.",
+    quiet: (n: number) => (n >= 180 ? "quiet for months" : `quiet for ${n} ${p(n, "day", "days")}`),
+    mini: (label: string) => `Today, this is enough: ${label}`,
+    today: "Today",
+    letGo: "Let go",
+    letGoDone: (name: string) => `“${name}” is in the archive`,
+    undo: "Undo",
+    hide: "Hide",
+  },
   openChallenge: {
     title: "January: never miss twice",
     short: "January challenge",

@@ -22,6 +22,7 @@ import { AchievementBadge } from "@/components/achievement-badge"
 import { IconTile } from "@/components/icon-tile"
 import { SummaryStrip } from "@/components/summary-strip"
 import { HabitTemplates } from "./habit-templates"
+import { FreshStartCard } from "./fresh-start-card"
 import { InvitePrompt } from "./invite-prompt"
 import { WrappedBanner } from "./wrapped-banner"
 import { PactsCard } from "./pacts-card"
@@ -201,6 +202,19 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
 
   // vacation days and per-habit repaired days (both keep streaks alive)
   const pausedDays = useMemo(() => bridgesFor("", [], pauses), [pauses])
+  const freshHabits = useMemo(
+    () =>
+      habits.map((h) => ({
+        id: h.id,
+        name: h.name,
+        color: h.color,
+        miniLabel: h.mini_label,
+        createdOn: h.created_at.slice(0, 10) as ISODate,
+        targetPerWeek: h.target_per_week,
+        graduated: h.graduated_at !== null,
+      })),
+    [habits]
+  )
   const repairedByHabit = useMemo(() => {
     const map = new Map<string, Set<ISODate>>()
     for (const r of repairs) map.set(r.habit_id, (map.get(r.habit_id) ?? new Set()).add(r.day))
@@ -496,6 +510,9 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
               </div>
             </details>
           )}
+
+          {/* a landmark today (a new week, month, year, the end of a break) and habits gone quiet */}
+          <FreshStartCard today={today} habits={freshHabits} done={byHabit} paused={pausedDays} pauses={pauses} />
 
           {/* the numbers come after the habits: checking in is the job of this screen */}
           <SummaryStrip
