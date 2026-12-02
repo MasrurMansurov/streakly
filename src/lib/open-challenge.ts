@@ -49,18 +49,23 @@ export function parseBoard(raw: unknown, today: ISODate): OpenBoard | null {
   const start = r.start_date as ISODate
   const end = r.end_date as ISODate
   const board = r.board.map((x) => ({ place: x.place, name: x.name, days: x.days, missedTwice: x.missed_twice, isMe: x.is_me }))
+  return { members: r.members, board, me: board.find((x) => x.isMe) ?? null, ...timing(start, end, today) }
+}
+
+/** Where today is relative to the dates. */
+export function timing(start: ISODate, end: ISODate, today: ISODate): Pick<OpenBoard, "start" | "end" | "phase" | "daysTo" | "totalDays"> {
   const phase = today < start ? "upcoming" : today > end ? "finished" : "active"
   return {
     start,
     end,
-    members: r.members,
-    board,
-    me: board.find((x) => x.isMe) ?? null,
     phase,
     daysTo: phase === "upcoming" ? diffDays(today, start) : phase === "active" ? diffDays(today, end) + 1 : 0,
     totalDays: diffDays(start, end) + 1,
   }
 }
+
+/** The dashboard line: dates and my own count only (the ranked board is the challenge page's job). */
+export type OpenLine = ReturnType<typeof timing> & { joined: boolean; days: number }
 
 /** Is it worth a line on the dashboard today? A month before the start until the end. */
 export function isAnnounced(board: Pick<OpenBoard, "start" | "end">, today: ISODate): boolean {

@@ -4,6 +4,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test"
 
 const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile, "E2E Tester"
 const URL = "/en/c/january-2027"
+/** today where the tests run (playwright.config.ts) — the challenge has dates, the test must not */
+const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dushanbe" }).format(new Date())
 
 async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Page> {
   const page = await (await browser.newContext()).newPage()
@@ -39,27 +41,30 @@ test("an unknown open challenge shows the not-found page, kept out of search", a
 })
 
 test("join with a new daily habit, appear on the board as 'You', see it on Today, leave", async ({ browser }) => {
+  test.skip(TODAY > "2027-01-31", "the January challenge has ended: joining is closed")
   test.slow()
   const page = await signedIn(browser, TESTER)
 
-  // Today announces it (December: a month before the start)
-  await expect(page.getByRole("link", { name: /Open challenge for January/ })).toBeVisible()
+  // Today announces it (from a month before the start)
+  const line = page.locator('a[href$="/c/january-2027"]')
+  await expect(line).toContainText("Open challenge for January")
 
   await page.goto(URL)
   await page.getByRole("radio", { name: "A new daily habit" }).check({ force: true }) // visually hidden radio, the row is the target
   await page.getByRole("textbox", { name: "Name of the new habit" }).fill("E2E January habit")
-  await expect(page.getByText("Never your habit.")).toBeVisible() // the consent line is next to the button
+  await expect(page.getByText("The board never shows which habit you picked.")).toBeVisible() // consent, next to the button
   await page.getByRole("button", { name: "Join the challenge" }).click()
 
   try {
-    await expect(page.getByText("You're in", { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole("button", { name: "Leave the challenge" })).toBeVisible()
     const board = page.locator("section[aria-labelledby=board]")
     await expect(board.getByText("You", { exact: true })).toBeVisible()
     // the habit's name is mine to see only — never on the board
     await expect(board.getByText("E2E January habit")).toHaveCount(0)
 
     await page.goto("/en/dashboard")
-    await expect(page.getByRole("link", { name: /January challenge: starts in/ })).toBeVisible()
+    // before 1 January "starts in N days", during it "N days so far"
+    await expect(line).toContainText("January challenge:")
     await expect(page.getByText("E2E January habit")).toBeVisible() // a normal habit on Today
 
     await page.goto(URL)

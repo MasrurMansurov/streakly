@@ -9,6 +9,7 @@ import { dbFailure } from "@/lib/action-error"
 import { getCurrentUser } from "@/lib/data"
 import { guestBlocked } from "@/lib/guest"
 import { isOpenChallenge } from "@/lib/open-challenge"
+import { invalidatePublicProfile } from "@/lib/profile-cache"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation"
 
@@ -61,6 +62,7 @@ export async function joinOpenChallenge(input: JoinOpenChallengeInput): Promise<
     if (error.code === "23505") return { ok: true, message: t.openChallenge.joined } // already in (another tab)
     return { ok: false, error: error.code === "42501" ? t.openChallenge.notAllowed : dbFailure(t, error) }
   }
+  if (created) await invalidatePublicProfile(supabase, user.id) // a new habit shows on the public page
   await track("open_challenge_joined", { slug: parsed.data.slug, new_habit: created })
   refresh()
   return { ok: true, message: t.openChallenge.joined }

@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { parseBoard, type OpenBoard } from "./open-challenge"
+import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
@@ -761,14 +761,28 @@ export async function getOpenChallenge(slug: string): Promise<OpenChallengeView 
   return { today, board, viewer: { isGuest: false, entry, dailyHabits: habits ?? [] } }
 }
 
-/** The dashboard line: shown a month before the start until the end. */
-export async function getOpenChallengeLine(slug: string): Promise<{ board: OpenBoard; joined: boolean } | null> {
+/**
+ * The dashboard line: dates, whether I'm in, my day count. Cheap on purpose —
+ * every Today screen asks; the ranked board (it scores every member) stays on
+ * the challenge page.
+ */
+export async function getOpenChallengeLine(slug: string): Promise<OpenLine | null> {
   const user = await requireUser()
   if (user.isGuest) return null
   const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
-  const { data: raw } = await supabase.rpc("public_challenge_board", { p_slug: slug, p_today: today })
-  const board = parseBoard(raw, today)
-  if (!board) return null
-  // the board always includes my own row
-  return { board, joined: board.me !== null }
+  const { data: c } = await supabase.from("challenges").select("id, start_date, end_date").eq("slug", slug).eq("is_public", true).maybeSingle()
+  if (!c) return null
+  const t = timing(c.start_date as ISODate, c.end_date as ISODate, today)
+  const { data: me } = await supabase.from("challenge_members").select("habit_id").eq("challenge_id", c.id).eq("user_id", user.id).maybeSingle()
+  if (!me) return { ...t, joined: false, days: 0 }
+  const { count } =
+    me.habit_id && t.phase !== "upcoming"
+      ? await supabase
+          .from("habit_logs")
+          .select("log_date", { count: "exact", head: true })
+          .eq("habit_id", me.habit_id)
+          .gte("log_date", t.start)
+          .lte("log_date", today < t.end ? today : t.end)
+      : { count: 0 }
+  return { ...t, joined: true, days: count ?? 0 }
 }

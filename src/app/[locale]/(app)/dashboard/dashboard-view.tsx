@@ -30,7 +30,7 @@ import type { Pact } from "@/lib/pacts"
 import type { DayFeeling } from "@/lib/insights"
 import { FeelingCard } from "./feeling-card"
 import type { Challenge } from "@/lib/challenges"
-import { isAnnounced, OPEN_CHALLENGE, type OpenBoard } from "@/lib/open-challenge"
+import { isAnnounced, OPEN_CHALLENGE, type OpenLine } from "@/lib/open-challenge"
 import { ChallengesCard } from "@/components/challenges/challenges-card"
 import type { Pause, Repair } from "@/lib/data"
 import { findInsights } from "@/lib/insights"
@@ -66,7 +66,7 @@ type Props = {
   pacts: Pact[]
   challenges: Challenge[]
   /** the open challenge line (a month before it starts until it ends) */
-  openChallenge?: { board: OpenBoard; joined: boolean } | null
+  openChallenge?: OpenLine | null
   repairs: Repair[]
   pauses: Pause[]
   strength: Record<string, { week: ISODate; score: number }[]>
@@ -81,7 +81,7 @@ type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 
 export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null }: Props) {
   const { locale, t } = useI18n()
-  const openLine = openChallenge && isAnnounced(openChallenge.board, today) ? <OpenChallengeLine {...openChallenge} /> : null
+  const openLine = openChallenge && isAnnounced(openChallenge, today) ? <OpenChallengeLine line={openChallenge} /> : null
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
@@ -566,23 +566,17 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
 }
 
 /** One quiet row, like the Progress teaser: an invitation before you're in, your count after. */
-function OpenChallengeLine({ board, joined }: { board: OpenBoard; joined: boolean }) {
+function OpenChallengeLine({ line }: { line: OpenLine }) {
   const { t } = useI18n()
   const c = t.openChallenge
-  const text = !joined
-    ? c.dashJoin
-    : board.phase === "upcoming"
-      ? c.dashIn(board.daysTo)
-      : board.me
-        ? c.dashActive(board.me.days, board.me.place)
-        : c.joined
+  const text = !line.joined ? c.dashJoin : line.phase === "upcoming" ? c.dashIn(line.daysTo) : c.dashActive(line.days)
   return (
     <Link
       href={`/c/${OPEN_CHALLENGE}`}
       className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
     >
       <span className="min-w-0 flex-1 truncate">{text}</span>
-      {!joined && <span className="text-muted-foreground">{c.dashJoinCta}</span>}
+      {!line.joined && <span className="text-muted-foreground">{c.dashJoinCta}</span>}
       <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
     </Link>
   )

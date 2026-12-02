@@ -2,7 +2,7 @@
 
 import { after } from "next/server"
 
-import { refresh, updateTag } from "next/cache"
+import { refresh } from "next/cache"
 import { z } from "zod"
 
 import { getCurrentUser, getToday } from "@/lib/data"
@@ -10,6 +10,7 @@ import { addDays, isCheckInDateAllowed, isISODate } from "@/lib/dates"
 import { validationMessage } from "@/i18n"
 import { getActionT } from "@/i18n/server"
 import { nudgePactPartner } from "@/lib/pact-nudge"
+import { invalidatePublicProfile } from "@/lib/profile-cache"
 import { createClient } from "@/lib/supabase/server"
 import { habitSchema, type ActionResult, type HabitInput } from "@/lib/validation"
 import { dbFailure } from "@/lib/action-error"
@@ -20,13 +21,6 @@ async function authed() {
   if (!user) throw new Error((await getActionT()).t.validation.notSignedIn)
   const supabase = await createClient()
   return { user, supabase }
-}
-
-/** Public profile pages are cached; drop the cache when the owner changes data. */
-async function invalidatePublicProfile(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
-  const { data } = await supabase.from("profiles").select("username").eq("id", userId).single()
-  if (data) updateTag(`profile:${data.username}`)
-  updateTag("leaderboard")
 }
 
 /**

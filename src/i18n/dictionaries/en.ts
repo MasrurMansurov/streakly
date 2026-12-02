@@ -837,7 +837,7 @@ export const en = {
     dates: "1–31 January 2027",
     lead: "An open challenge for anyone with a habit to keep. A missed day happens. The point is not to miss two in a row.",
     rules: [
-      "Pick one of your daily habits. It stays yours: nobody sees its name.",
+      "Pick one of your daily habits. The board never shows which one you picked.",
       "Every day with a check-in counts. The board is ranked by days.",
       "Vacation days and repaired days are not misses.",
     ],
@@ -857,7 +857,7 @@ export const en = {
     newHabit: "A new daily habit",
     newHabitPlaceholder: "Read 10 pages",
     newHabitName: "Name of the new habit",
-    consent: "Other members see your place and day count, and your name if your profile is public. Never your habit.",
+    consent: "Other members see your place and day count, and your name if your profile is public. The board never shows which habit you picked.",
     join: "Join the challenge",
     joined: "You're in",
     left: "You left the challenge",
@@ -877,7 +877,7 @@ export const en = {
     dashJoin: "Open challenge for January",
     dashJoinCta: "Details",
     dashIn: (n: number) => (n === 1 ? "January challenge: starts tomorrow" : `January challenge: starts in ${n} days`),
-    dashActive: (days: number, place: number) => `January challenge: ${days} ${p(days, "day", "days")}, place ${place}`,
+    dashActive: (days: number) => `January challenge: ${days} ${p(days, "day", "days")} so far`,
     metaDescription: "An open habit challenge for January 2027: one daily habit, 31 days, and one rule: don't miss twice in a row. Free.",
   },
   proof: {
