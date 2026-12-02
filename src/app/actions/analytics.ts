@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/data"
 import { ATTRIBUTION_COOKIE, cleanTag } from "@/lib/attribution"
 import { createClient } from "@/lib/supabase/server"
 
+// every name must also be in the events_name_check constraint (src/lib/events-db.test.ts checks)
 const EVENTS = [
   "share_opened",
   "share_done",
@@ -15,6 +16,9 @@ const EVENTS = [
   "invite_accepted",
   "wrapped_viewed",
   "wrapped_shared",
+  "open_challenge_joined",
+  "fresh_start_shown",
+  "fresh_start_acted",
 ] as const
 export type GrowthEvent = (typeof EVENTS)[number]
 

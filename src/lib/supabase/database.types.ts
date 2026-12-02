@@ -38,9 +38,9 @@ export type Database = {
         Relationships: []
       }
       challenges: {
-        Row: { created_at: string; end_date: string; id: string; owner_id: string; stake: string | null; start_date: string; title: string }
-        Insert: { created_at?: string; end_date: string; id?: string; owner_id?: string; stake?: string | null; start_date: string; title: string }
-        Update: { created_at?: string; end_date?: string; id?: string; owner_id?: string; stake?: string | null; start_date?: string; title?: string }
+        Row: { created_at: string; end_date: string; id: string; is_public: boolean; owner_id: string | null; slug: string | null; stake: string | null; start_date: string; title: string }
+        Insert: { created_at?: string; end_date: string; id?: string; is_public?: boolean; owner_id?: string | null; slug?: string | null; stake?: string | null; start_date: string; title: string }
+        Update: { created_at?: string; end_date?: string; id?: string; is_public?: boolean; owner_id?: string | null; slug?: string | null; stake?: string | null; start_date?: string; title?: string }
         Relationships: []
       }
       challenge_members: {
@@ -521,6 +521,10 @@ export type Database = {
           score: number
           username: string
         }[]
+      }
+      public_challenge_board: {
+        Args: { p_slug: string; p_today: string }
+        Returns: Json
       }
       my_challenges: {
         Args: { p_today: string }

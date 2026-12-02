@@ -3,6 +3,8 @@ import type { Metadata } from "next"
 import { GUIDE_SLUGS } from "@/content/habit-guides"
 import { locales, type Locale } from "@/i18n"
 
+import { OPEN_CHALLENGE } from "./open-challenge"
+
 /** Absolute site origin (production: NEXT_PUBLIC_SITE_URL). Moving to a custom domain = changing this one value. */
 /** The public source code (MIT). */
 export const REPO_URL = "https://github.com/MasrurMansurov/streakly"
@@ -24,6 +26,7 @@ export const INDEXABLE_PATHS = [
   "/templates",
   ...Object.values(GUIDE_SLUGS).map((slug) => `/templates/${slug}`),
   "/leaderboard",
+  `/c/${OPEN_CHALLENGE}`,
   "/privacy",
   "/terms",
 ]

@@ -9,6 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
+import { parseBoard, type OpenBoard } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
@@ -707,4 +708,67 @@ async function fetchAllRows<T>(query: (from: number, to: number) => PromiseLike<
     rows.push(...(data ?? []))
     if (!data || data.length < PAGE) return rows
   }
+}
+
+export type OpenChallengeView = {
+  today: ISODate
+  board: OpenBoard
+  /** null: signed out */
+  viewer: null | {
+    isGuest: boolean
+    /** my habit in this challenge and its check-in days inside it */
+    entry: { habit: { name: string; color: string } | null; done: ISODate[] } | null
+    /** daily habits I could join with */
+    dailyHabits: { id: string; name: string; color: string }[]
+  }
+}
+
+/** An open challenge's page: the board for everyone, my part when signed in. */
+export async function getOpenChallenge(slug: string): Promise<OpenChallengeView | null> {
+  const user = await getCurrentUser() // the session first (it's what makes the page request-time)
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: raw } = await supabase.rpc("public_challenge_board", { p_slug: slug, p_today: today })
+  const board = parseBoard(raw, today)
+  if (!board) return null
+  if (!user) return { today, board, viewer: null }
+  if (user.isGuest) return { today, board, viewer: { isGuest: true, entry: null, dailyHabits: [] } }
+
+  const [{ data: habits }, membership] = await Promise.all([
+    supabase.from("habits").select("id, name, color").eq("user_id", user.id).eq("target_per_week", 7).is("archived_at", null).order("position"),
+    // the board always includes my own row, so it already says whether I'm in
+    board.me
+      ? supabase
+          .from("challenges")
+          .select("id")
+          .eq("slug", slug)
+          .single()
+          .then(({ data: c }) =>
+            c ? supabase.from("challenge_members").select("habit_id").eq("challenge_id", c.id).eq("user_id", user.id).maybeSingle() : null
+          )
+      : null,
+  ])
+  let entry: NonNullable<OpenChallengeView["viewer"]>["entry"] = null
+  if (board.me) {
+    const habitId = membership?.data?.habit_id ?? null
+    const [{ data: habit }, { data: logs }] = habitId
+      ? await Promise.all([
+          supabase.from("habits").select("name, color").eq("id", habitId).maybeSingle(),
+          supabase.from("habit_logs").select("log_date").eq("habit_id", habitId).gte("log_date", board.start).lte("log_date", board.end),
+        ])
+      : [{ data: null }, { data: [] }]
+    entry = { habit: habit ?? null, done: (logs ?? []).map((l) => l.log_date as ISODate) }
+  }
+  return { today, board, viewer: { isGuest: false, entry, dailyHabits: habits ?? [] } }
+}
+
+/** The dashboard line: shown a month before the start until the end. */
+export async function getOpenChallengeLine(slug: string): Promise<{ board: OpenBoard; joined: boolean } | null> {
+  const user = await requireUser()
+  if (user.isGuest) return null
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: raw } = await supabase.rpc("public_challenge_board", { p_slug: slug, p_today: today })
+  const board = parseBoard(raw, today)
+  if (!board) return null
+  // the board always includes my own row
+  return { board, joined: board.me !== null }
 }

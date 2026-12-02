@@ -1,0 +1,77 @@
+import { expect, test, type Browser, type Page } from "@playwright/test"
+
+// Growth plan 4.2: the open January challenge — one public link, join with a daily habit.
+
+const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile, "E2E Tester"
+const URL = "/en/c/january-2027"
+
+async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Page> {
+  const page = await (await browser.newContext()).newPage()
+  await page.goto("/login")
+  await page.getByLabel("Email").fill(user.email)
+  await page.getByLabel("Password").fill(user.password)
+  await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  return page
+}
+
+test("signed out: the page explains the rule and asks for an account", async ({ page }) => {
+  await page.goto(URL)
+  await expect(page.getByRole("heading", { level: 1, name: "January: never miss twice" })).toBeVisible()
+  await expect(page.getByText("1–31 January 2027")).toBeVisible()
+  await expect(page.getByText("Vacation days and repaired days are not misses.")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Create an account to join" })).toHaveAttribute("href", /\/login\?signup=1/)
+  // indexable, with hreflang
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/c\/january-2027$/)
+})
+
+test("Russian: the same page, written natively", async ({ page }) => {
+  await page.goto("/ru/c/january-2027")
+  await expect(page.getByRole("heading", { level: 1, name: "Январь: не пропускай дважды" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Создать аккаунт и участвовать" })).toBeVisible()
+})
+
+test("an unknown open challenge shows the not-found page, kept out of search", async ({ page }) => {
+  // streamed pages answer 200 and render the not-found page (the same as /templates/<unknown>)
+  await page.goto("/en/c/not-a-challenge")
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible()
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/)
+})
+
+test("join with a new daily habit, appear on the board as 'You', see it on Today, leave", async ({ browser }) => {
+  test.slow()
+  const page = await signedIn(browser, TESTER)
+
+  // Today announces it (December: a month before the start)
+  await expect(page.getByRole("link", { name: /Open challenge for January/ })).toBeVisible()
+
+  await page.goto(URL)
+  await page.getByRole("radio", { name: "A new daily habit" }).check({ force: true }) // visually hidden radio, the row is the target
+  await page.getByRole("textbox", { name: "Name of the new habit" }).fill("E2E January habit")
+  await expect(page.getByText("Never your habit.")).toBeVisible() // the consent line is next to the button
+  await page.getByRole("button", { name: "Join the challenge" }).click()
+
+  try {
+    await expect(page.getByText("You're in", { exact: true }).first()).toBeVisible()
+    const board = page.locator("section[aria-labelledby=board]")
+    await expect(board.getByText("You", { exact: true })).toBeVisible()
+    // the habit's name is mine to see only — never on the board
+    await expect(board.getByText("E2E January habit")).toHaveCount(0)
+
+    await page.goto("/en/dashboard")
+    await expect(page.getByRole("link", { name: /January challenge: starts in/ })).toBeVisible()
+    await expect(page.getByText("E2E January habit")).toBeVisible() // a normal habit on Today
+
+    await page.goto(URL)
+    await page.getByRole("button", { name: "Leave the challenge" }).click()
+    await expect(page.getByRole("button", { name: "Join the challenge" })).toBeVisible()
+  } finally {
+    // leaving keeps the habit: delete it, so the next tests start with an empty Today (they pick templates)
+    await page.goto("/en/dashboard")
+    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "E2E January habit" }) })
+    await card.getByRole("button", { name: "Habit actions" }).click()
+    await page.getByRole("menuitem", { name: "Delete" }).click()
+    await page.getByRole("button", { name: "Delete", exact: true }).click()
+    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+  }
+})
