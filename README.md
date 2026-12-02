@@ -29,6 +29,10 @@
 </p>
 
 <p align="center">
+  <b>January 2027:</b> <a href="https://streakly-pied-six.vercel.app/en/lab/phone-night">a month-long experiment on yourself</a> — does a phone that sleeps outside the bedroom change your morning energy?
+</p>
+
+<p align="center">
   <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fstreakly&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY&envDescription=Your%20Supabase%20project%20URL%20and%20publishable%20key&envLink=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fstreakly%23getting-started&project-name=streakly&repository-name=streakly"><img src="https://vercel.com/button" alt="Deploy with Vercel" /></a>
 </p>
 
@@ -59,6 +63,7 @@
 ## Contents
 
 - [Why Streakly is different](#why-streakly-is-different)
+- [Streakly Lab: experiments on yourself](#streakly-lab-experiments-on-yourself)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -82,6 +87,21 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 | Comparison beats support | **Challenges** with standings and a soft stake, **pacts** (a shared streak that grows only when both check in), a **leaderboard** with ranks | In RCTs, competition and peer comparison outperform "supportive" designs |
 | Show people their own patterns — honestly | **Insights** and **"How you felt"**: habits that go together, a weak weekday, mood on days with vs. without a habit — each tested against chance before it's shown | Self-monitoring works when it's specific; a pattern that's really noise teaches the wrong thing |
 | Landmarks start things | **Fresh start** on a new week, month, year or the end of a break; an open **January challenge** | People begin after temporal landmarks — and put things off *until* one, so it speaks only on the day itself |
+
+## Streakly Lab: experiments on yourself
+
+Insights find patterns in what already happened; they can't say what causes what. Lab can, for one
+person, by doing what a clinical trial does: a coin decides.
+
+The first experiment runs in January 2027: **[does sleeping with your phone outside the bedroom change your morning energy?](https://streakly-pied-six.vercel.app/en/lab/phone-night)**
+
+- **Randomized nights.** 31 nights in pairs, half "as usual", half "phone outside the bedroom". The layout comes from a seed the database makes when you join, so nobody picks a favourable one. Today tells you each evening, and so does the evening push if reminders are on.
+- **No new chore.** The result is the energy rating you give the next morning (one tap on Today).
+- **Sealed until the end.** While it runs you see how many mornings are rated, never the averages, so the numbers can't steer you. The envelope opens on 1 February once that morning is rated, otherwise on 2 February.
+- **Pre-registered.** The analysis was committed before the first night ([`src/lib/lab.ts`](src/lib/lab.ts), commit `e1675c2`): mean energy after "phone outside" nights minus after usual nights, by assignment; a randomization test that re-draws the coin flips under the same scheme; a 90% interval by test inversion. The optional "did it happen?" taps are shown beside the result and never filter it.
+- **Honest about its reach.** On 300 simulated seasons it reports a false difference 6% of the time, finds a real +1 point 89% of the time and +0.5 only 41%. A month sees large effects; the page says so, and that the answer is about you, not about people in general.
+
+Next: your own question from a set of open protocols, seasons that start any day, and results you can share. See [the plan](docs/growth-plan.md).
 
 ## Features
 
@@ -140,7 +160,7 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 
 ### Accounts, data & languages
 - Email + password or **Google** sign-in (any provider enabled in Supabase shows up automatically); readable usernames generated from the Google name, Cyrillic transliterated.
-- **Export** everything to CSV, **delete the account** (cascades through every table, avatar files included).
+- **Export** everything to CSV, or every change to a check-in as JSON in an open format ([`streakly.checkins/v0`](docs/export-format.md)); **delete the account** (cascades through every table, avatar files included).
 - **English & Russian** — `/en/…` and `/ru/…`, proper Russian plurals, localized dates, validation messages and push texts.
 - Privacy policy and terms pages, light/dark themes, Vercel Analytics & Speed Insights.
 
@@ -242,8 +262,8 @@ Security is enforced in Postgres, not in the UI:
 
 ## Testing & CI
 
-- **172 unit tests** (Vitest) for the pure logic: streaks, freezes, repairs, vacation bridges, comebacks, insights (including the no-pattern simulations), the feeling comparison, fresh starts, the open challenge, weekly review, duo streaks, ranks, share summaries, year in review, attribution, the offline queue, CSV — plus TS ↔ SQL parity of the streak rules and of every list the database checks (badges, profile presets, rewards, growth events).
-- **114 end-to-end runs** (Playwright) against a real build — two-user pacts and high fives, the open challenge, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The same suite runs against production with `E2E_BASE_URL`.
+- **190 unit tests** (Vitest) for the pure logic: streaks, freezes, repairs, vacation bridges, comebacks, insights (including the no-pattern simulations), the feeling comparison, fresh starts, the open challenge, the Lab analysis (calibrated on simulated seasons) and its push copy, weekly review, duo streaks, ranks, share summaries, year in review, attribution, the offline queue, CSV — plus TS ↔ SQL parity of the streak rules and of every list the database checks (badges, profile presets, rewards, growth events).
+- **118 end-to-end runs** (Playwright) against a real build — two-user pacts and high fives, the open challenge, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The same suite runs against production with `E2E_BASE_URL`.
 - **GitHub Actions** runs lint, typecheck, unit tests and a production build on every push.
 
 ```bash
@@ -289,12 +309,12 @@ Vercel deploys `main` automatically. Functions run in `fra1` (see `vercel.json`)
 
 ## Roadmap
 
-Done in the latest rounds: honest insights (tested against chance) and "How you felt" on every habit, high fives and nudges, shared streaks with friends, invite gifts, an open January challenge, fresh-start prompts on landmarks, surprise profile rewards — on top of a no-sign-up demo, invite links, the year in review, per-habit reminders, private habits, comeback bonuses, one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges and pacts.
+Done in the latest rounds: **Streakly Lab** with its first pre-registered experiment and an evening push for it, an append-only log of every check-in change with an open JSON export, honest insights (tested against chance) and "How you felt" on every habit, high fives and nudges, shared streaks with friends, invite gifts, an open January challenge, fresh-start prompts on landmarks, surprise profile rewards — on top of a no-sign-up demo, invite links, the year in review, per-habit reminders, private habits, comeback bonuses, one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges and pacts.
 
 Next:
 - [ ] Squads of 5–6 with a weekly comparison
 - [ ] A voluntary "points at stake" mode: lose them if you miss two days in a row
-- [ ] Fresh-start lines in the daily push
+- [ ] Lab: your own question from open protocols, seasons that start any day, shareable results
 - [ ] A **Telegram bot** for check-ins
 
 ## License & credits
