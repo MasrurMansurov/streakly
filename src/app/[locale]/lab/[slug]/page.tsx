@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.lab.title,
     description: t.lab.metaDescription,
-    ...indexableMetadata(locale as Locale, `/lab/${slug}`),
+    ...indexableMetadata(locale as Locale, `/lab/${slug}`, `/${locale}/lab/${slug}/opengraph-image`),
   }
 }
 

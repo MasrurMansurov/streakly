@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.openChallenge.title,
     description: t.openChallenge.metaDescription,
-    ...indexableMetadata(locale as Locale, `/c/${slug}`),
+    ...indexableMetadata(locale as Locale, `/c/${slug}`, `/${locale}/c/${slug}/opengraph-image`),
   }
 }
 
