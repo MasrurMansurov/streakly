@@ -108,7 +108,7 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 ### Progress & insights
 - **Weekly review** — this week vs. the same days of last week, an 8-week trend, the habit on a roll and the one falling behind.
 - **Insights** from the last 12 weeks — habits that go together ("on days you run, you read 85% vs 40%"), a habit's weak weekday, the habit that goes with how you feel, your "never miss twice" recovery rate, and a nudge to add a plan to a struggling habit.
-- **Honest by test, not by hope.** Every pattern is checked with a permutation test (shuffling within weekdays, so the calendar can't fake a link) and the Benjamini–Yekutieli correction across everything tried. Permanent tests run each insight on simulated people with *no* real pattern: it may fire for at most 5% of them (habit pairs and weak weekdays measured 0–3%), and it must still find a real one.
+- **Honest by test, not by hope.** Every link between habits, weekdays and mood is checked with a permutation test (shuffling within weekdays, so the calendar can't fake a link) and the Benjamini–Yekutieli correction across everything tried. Permanent tests run each insight on simulated people with *no* real pattern: it may fire for at most 5% of them (habit pairs and weak weekdays measured 0–3%), and it must still find a real one.
 - **Fresh start** — on a landmark (1 January, the 1st of a month, the day after a break, a Monday) Today lists the habits that went quiet, each with "Today" (and its mini version) or "Let go" (archive, with undo). Present tense, only on the day itself, Mondays at most every two weeks, nothing if nothing went quiet.
 - **Activity heatmap** (26 weeks), a 30-day chart, a 12-month heatmap per habit, **achievements** drawn as CSS medals.
 
