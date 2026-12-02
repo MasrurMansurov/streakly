@@ -879,6 +879,8 @@ export const en = {
     night: (n: number, total: number) => `Night ${n} of ${total}`,
     tonight: { A: "tonight: as usual", B: "tonight: phone outside the bedroom" },
     didIt: "Did it happen last night?",
+    remindersOff: "Reminders are off, so no evening note about tonight's condition.",
+    remindersLink: "Turn them on",
     yes: "Yes",
     no: "It didn't work out",
     rateMorning: "Rate your energy this morning: it's the result of last night.",

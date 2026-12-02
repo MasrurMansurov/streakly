@@ -10,11 +10,20 @@
 //   - pg_cron daily             → { action: "cleanup" }         auth: x-cron-token
 //   - setup / diagnostics       → { action: "setup" | "selftest" | "send", dryRun? }  auth: x-cron-token
 //
+// The daily push also carries:
+//   - Streakly Lab: during an experiment's season, every evening — even with
+//     nothing due — tonight's condition and, if this morning isn't rated yet,
+//     a nudge to rate it (that rating is the result of last night).
+//   - Fresh start: on the 1st of a month (and 1 January), a habit that went
+//     quiet is offered back, in the present tense ("a new month starts today").
+//
 // Secrets live in Supabase Vault and are read over the built-in DB connection,
 // so nothing sensitive has to be configured by hand.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import postgres from "npm:postgres@3.4.5"
 import webpush from "npm:web-push@3.6.7"
+
+import { tonight } from "./lab.ts"
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 })
 const SITE_URL = "https://streakly-pied-six.vercel.app"
@@ -111,8 +120,14 @@ async function push(subs: Sub[], payload: Payload) {
  * with the daily streak that ends yesterday.
  */
 async function dueHabits(userId: string, localDate: string, scope: { only?: string; skipTimed?: boolean } = {}) {
-  return await sql<{ id: string; name: string; streak: number; cue: string | null; comeback: boolean }[]>`
+  return await sql<{ id: string; name: string; streak: number; cue: string | null; comeback: boolean; quiet: number }[]>`
     select h.id, h.name, h.cue,
+      -- days since the last check-in (or since the habit was made), for the fresh-start line;
+      -- 0 for habits younger than a week — too new to call quiet
+      case
+        when h.created_at::date > ${localDate}::date - 7 then 0
+        else ${localDate}::date - coalesce((select max(l.log_date) from public.habit_logs l where l.habit_id = h.id), h.created_at::date)
+      end as quiet,
       -- the same streak the app shows (freezes, vacation, repaired days)
       case when h.target_per_week >= 7 then public.habit_current_streak(h.id, ${localDate}::date) else 0 end as streak,
       -- yesterday was missed (not vacation / repaired) after earlier check-ins:
@@ -171,6 +186,15 @@ const TEXT = {
     nudge: "No check-in yet today. One small step counts.",
     comebackTitle: "A good day to come back",
     comeback: (name: string) => `Yesterday was a miss — check in “${name}” today and it counts as a comeback.`,
+    freshTitle: { year: "A new year starts today", month: "A new month starts today" },
+    fresh: (name: string) => `A good day to bring back “${name}”. A small version is enough today.`,
+    labTitle: (n: number, total: number) => `Night ${n} of ${total}`,
+    labB: "Tonight your phone sleeps outside the bedroom.",
+    labA: "Tonight is an ordinary night: phone as usual.",
+    labRate: "Rate today's energy too: it's the result of last night.",
+    labAlso: (n: number) => `${n} ${n === 1 ? "habit" : "habits"} left today.`,
+    labLastTitle: "The last morning of the experiment",
+    labLast: "Rate today's energy: it's the result of the last night. Then your result opens.",
   },
   ru: {
     title: "Не прерывайте серию",
@@ -194,6 +218,16 @@ const TEXT = {
     nudge: "Сегодня отметок ещё нет. Хватит и маленького шага.",
     comebackTitle: "Отличный день, чтобы вернуться",
     comeback: (name: string) => `Вчера был пропуск — отметьте «${name}» сегодня, и это засчитается как возвращение.`,
+    freshTitle: { year: "Сегодня начался новый год", month: "Сегодня начался новый месяц" },
+    fresh: (name: string) => `Хороший день, чтобы вернуть «${name}». Сегодня хватит и маленькой версии.`,
+    labTitle: (n: number, total: number) => `Ночь ${n} из ${total}`,
+    labB: "Сегодня телефон ночует вне спальни.",
+    labA: "Сегодня обычная ночь: телефон как всегда.",
+    labRate: "И оцените энергию за сегодня — это результат прошлой ночи.",
+    labAlso: (n: number) =>
+      `На сегодня ${ruPlural(n, "осталась", "осталось", "осталось")} ${n} ${ruPlural(n, "привычка", "привычки", "привычек")}.`,
+    labLastTitle: "Последнее утро опыта",
+    labLast: "Оцените энергию за сегодня — это результат последней ночи. После этого откроется ваш результат.",
   },
 } satisfies Record<Locale, unknown>
 
@@ -206,24 +240,31 @@ const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n - 1)}…` :
  * the most important habit gets a one-tap check-in button.
  */
 function message(
-  habits: { id: string; name: string; streak: number; cue?: string | null; comeback?: boolean }[],
+  habits: { id: string; name: string; streak: number; cue?: string | null; comeback?: boolean; quiet?: number }[],
   locale: Locale,
-  opts: { tag?: string; due?: number } = {}
+  opts: { tag?: string; due?: number; localDate?: string } = {}
 ): Payload {
   const t = TEXT[locale]
   const names = habits.map((h) => h.name)
   const top = [...habits].sort((a, b) => b.streak - a.streak)[0]
   const list = `${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}`
   const atRisk = top && top.streak >= 3
+  // fresh start (Dai, Milkman & Riis 2014): on the 1st of a month, offer back the habit
+  // that went quiet most recently (7+ days) — the easiest one to bring back
+  const landmark = opts.localDate?.endsWith("-01-01") ? "year" : opts.localDate?.endsWith("-01") ? "month" : null
+  const fresh =
+    !atRisk && landmark ? [...habits].filter((h) => (h.quiet ?? 0) >= 7).sort((a, b) => (a.quiet ?? 0) - (b.quiet ?? 0))[0] : undefined
   // comeback bonus: no streak at stake, but yesterday was a miss → invite the return
-  const back = !atRisk ? habits.find((h) => h.comeback) : undefined
-  const focus = back ?? top
+  const back = !atRisk && !fresh ? habits.find((h) => h.comeback) : undefined
+  const focus = fresh ?? back ?? top
   return {
-    title: atRisk ? t.riskTitle(top.streak) : back ? t.comebackTitle : t.title,
+    title: atRisk ? t.riskTitle(top.streak) : fresh && landmark ? t.freshTitle[landmark] : back ? t.comebackTitle : t.title,
     // the if-then plan is the strongest cue we have — use it when there is one
     body: atRisk
       ? t.risk(top.name, top.streak)
-      : back
+      : fresh
+        ? t.fresh(fresh.name)
+        : back
         ? t.comeback(back.name)
         : top?.cue
         ? t.cue(top.cue, top.name)
@@ -237,6 +278,57 @@ function message(
     habitId: focus?.id,
     doneText: t.done,
     due: opts.due ?? habits.length,
+  }
+}
+
+type LabNight = { kind: "night"; night: number; total: number; condition: "A" | "B"; rateMorning: boolean } | { kind: "lastMorning" }
+
+/**
+ * The person's experiment tonight, if any: inside the season → the night and its
+ * condition (+ whether this morning, the result of last night, is still unrated);
+ * the morning after the last night → a reminder to rate it.
+ */
+async function labTonight(userId: string, localDate: string): Promise<LabNight | null> {
+  const rows = await sql<{ slug: string; seed: string; joined_on: string; start: string; end: string; block_days: number; outcome: string; outcome_lag: number }[]>`
+    select p.slug, e.seed, e.joined_on::text, p.season_start::text as start, p.season_end::text as "end", p.block_days, p.outcome, p.outcome_lag
+    from public.experiments e join public.protocols p on p.slug = e.protocol
+    where e.user_id = ${userId}
+      and ${localDate}::date between greatest(p.season_start, e.joined_on) and p.season_end + p.outcome_lag`
+  const e = rows[0]
+  if (!e) return null
+  const [rating] = await sql<{ value: number | null }[]>`
+    select case when ${e.outcome} = 'mood' then mood else energy end as value
+    from public.daily_moods where user_id = ${userId} and day = ${localDate}::date`
+  const unrated = rating?.value == null
+  const p = { slug: e.slug, start: e.start, end: e.end, blockDays: e.block_days }
+  const t = tonight(p, e.seed, e.joined_on, localDate)
+  if (!t) return localDate > e.end && unrated ? { kind: "lastMorning" } : null
+  // last night was part of my season → today's rating is its result
+  const yesterday = new Date(Date.parse(`${localDate}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  const lastNightMine = e.outcome_lag === 1 && yesterday >= e.start && yesterday >= e.joined_on
+  return { kind: "night", night: t.night, total: t.total, condition: t.condition, rateMorning: lastNightMine && unrated }
+}
+
+/** The evening push of a Lab participant: the experiment first, the habits after. */
+function labMessage(lab: LabNight, habits: Parameters<typeof message>[0], locale: Locale, due: number): Payload {
+  const t = TEXT[locale]
+  const base = habits.length ? message(habits, locale, { due }) : null
+  const also = habits.length ? ` ${t.labAlso(habits.length)}` : ""
+  const title = lab.kind === "night" ? t.labTitle(lab.night, lab.total) : t.labLastTitle
+  const body =
+    lab.kind === "night"
+      ? `${lab.condition === "B" ? t.labB : t.labA}${lab.rateMorning ? ` ${t.labRate}` : ""}${also}`
+      : `${t.labLast}${also}`
+  return {
+    title,
+    body,
+    // Today holds both the experiment line and the energy rating
+    url: `/${locale}/dashboard`,
+    tag: "daily-reminder",
+    actions: base?.actions ?? [],
+    habitId: base?.habitId,
+    doneText: t.done,
+    due,
   }
 }
 
@@ -268,7 +360,8 @@ async function runReminders(dryRun: boolean) {
   for (const c of candidates) {
     if (dryRun) {
       const due = await dueHabits(c.user_id, c.local_date, { skipTimed: true })
-      results.push({ user: c.user_id.slice(0, 8), due: due.length, risk: Math.max(0, ...due.map((h) => h.streak)) })
+      const lab = await labTonight(c.user_id, c.local_date)
+      results.push({ user: c.user_id.slice(0, 8), due: due.length, risk: Math.max(0, ...due.map((h) => h.streak)), lab: lab?.kind ?? null })
       continue
     }
     // claim the day atomically, so overlapping runs never double-send
@@ -281,10 +374,14 @@ async function runReminders(dryRun: boolean) {
     // "still due?" is decided after the claim, right before sending: a check-in
     // made meanwhile means no push at all (a silent push gets revoked on iOS)
     const due = await dueHabits(c.user_id, c.local_date, { skipTimed: true })
-    if (due.length === 0) continue
+    // an experiment speaks every evening of its season, even with nothing due
+    const lab = await labTonight(c.user_id, c.local_date)
+    if (due.length === 0 && !lab) continue
     const subs = await sql<Sub[]>`select id, endpoint, p256dh, auth from public.push_subscriptions where user_id = ${c.user_id}`
     const allDue = (await dueHabits(c.user_id, c.local_date)).length
-    results.push({ user: c.user_id.slice(0, 8), due: due.length, ...(await push(subs, message(due, asLocale(c.locale), { due: allDue }))) })
+    const locale = asLocale(c.locale)
+    const payload = lab ? labMessage(lab, due, locale, allDue) : message(due, locale, { due: allDue, localDate: c.local_date })
+    results.push({ user: c.user_id.slice(0, 8), due: due.length, lab: lab?.kind ?? null, ...(await push(subs, payload)) })
   }
   return { candidates: candidates.length, results }
 }

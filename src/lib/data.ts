@@ -805,6 +805,8 @@ export type LabView = {
       followed: Map<ISODate, boolean>
       /** mood/energy ratings from the season (for the pairing and the reveal) */
       ratings: Map<ISODate, { mood: number | null; energy: number | null }>
+      /** the evening push carries tonight's condition — only if reminders are on */
+      remindersOn: boolean
     }
   }
 }
@@ -821,7 +823,7 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
 
   const { data: e } = await supabase.from("experiments").select("id, seed, joined_on").eq("protocol", p.slug).eq("user_id", user.id).maybeSingle()
   if (!e) return { today, members: members ?? 0, viewer: { isGuest: false, me: null } }
-  const [{ data: nights }, { data: moods }] = await Promise.all([
+  const [{ data: nights }, { data: moods }, { data: reminders }] = await Promise.all([
     supabase.from("experiment_nights").select("night, followed").eq("experiment_id", e.id),
     supabase
       .from("daily_moods")
@@ -829,6 +831,7 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
       .eq("user_id", user.id)
       .gte("day", p.start)
       .lte("day", addDays(p.end, p.outcomeLag)),
+    supabase.from("reminder_settings").select("enabled").eq("user_id", user.id).maybeSingle(),
   ])
   return {
     today,
@@ -840,6 +843,7 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
         joinedOn: e.joined_on as ISODate,
         followed: new Map((nights ?? []).map((n) => [n.night as ISODate, n.followed])),
         ratings: new Map((moods ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
+        remindersOn: reminders?.enabled === true,
       },
     },
   }

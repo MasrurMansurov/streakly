@@ -203,6 +203,15 @@ function MySeason({ p, view, me, t, locale }: { p: LabProtocol; view: LabView; m
         {!open && today >= p.start && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
       </div>
 
+      {!me.remindersOn && !open && (
+        <p className="text-sm">
+          {l.remindersOff}{" "}
+          <Link href="/settings#notifications" className="underline underline-offset-4">
+            {l.remindersLink}
+          </Link>
+        </p>
+      )}
+
       {lastNight?.condition === "B" && !open && (
         <NightTap slug={p.slug} night={addDays(today, -1)} value={me.followed.get(addDays(today, -1)) ?? null} />
       )}
