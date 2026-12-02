@@ -614,18 +614,21 @@ export async function getAppearanceData() {
   const user = await requireUser()
   const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
   const since = addDays(today, -400)
-  const [stats, { data: habits }, logs, { repairs, pauses }] = await Promise.all([
+  const [stats, { data: habits }, logs, { repairs, pauses }, { data: rewards }] = await Promise.all([
     achievementStats(supabase, user.id),
     supabase.from("habits").select("id, name, color, target_per_week").eq("user_id", user.id).is("archived_at", null).order("position"),
     fetchAllLogs((from, to) =>
       supabase.from("habit_logs").select("habit_id, log_date").eq("user_id", user.id).gte("log_date", since).order("log_date").range(from, to)
     ),
     bridgesData(supabase, user.id, since),
+    supabase.from("profile_rewards").select("item").eq("user_id", user.id),
   ])
   const byHabit = new Map<string, Set<ISODate>>()
   for (const l of logs) byHabit.set(l.habit_id, (byHabit.get(l.habit_id) ?? new Set()).add(l.log_date as ISODate))
   return {
     userId: user.id,
+    /** surprise rewards this person has (banner:… / accent:…) */
+    rewards: (rewards ?? []).map((r) => r.item),
     earned: evaluateAchievements(stats).filter((a) => a.earned).map((a) => a.id),
     habits: (habits ?? []).map((h) => ({
       id: h.id,

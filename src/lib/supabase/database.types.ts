@@ -43,6 +43,12 @@ export type Database = {
         Update: { created_at?: string; end_date?: string; id?: string; is_public?: boolean; owner_id?: string | null; slug?: string | null; stake?: string | null; start_date?: string; title?: string }
         Relationships: []
       }
+      profile_rewards: {
+        Row: { created_at: string; given_on: string; item: string; user_id: string }
+        Insert: { created_at?: string; given_on: string; item: string; user_id: string }
+        Update: { created_at?: string; given_on?: string; item?: string; user_id?: string }
+        Relationships: []
+      }
       challenge_members: {
         Row: { challenge_id: string; habit_id: string | null; invited_at: string; joined_at: string | null; status: string; user_id: string }
         Insert: { challenge_id: string; habit_id?: string | null; invited_at?: string; joined_at?: string | null; status?: string; user_id: string }
@@ -521,6 +527,10 @@ export type Database = {
           score: number
           username: string
         }[]
+      }
+      grant_surprise: {
+        Args: { p_today: string }
+        Returns: string | null
       }
       public_challenge_board: {
         Args: { p_slug: string; p_today: string }

@@ -11,6 +11,7 @@ import { validationMessage } from "@/i18n"
 import { getActionT } from "@/i18n/server"
 import { nudgePactPartner } from "@/lib/pact-nudge"
 import { invalidatePublicProfile } from "@/lib/profile-cache"
+import { isRewardItem, type RewardItem } from "@/lib/profile-style"
 import { createClient } from "@/lib/supabase/server"
 import { habitSchema, type ActionResult, type HabitInput } from "@/lib/validation"
 import { dbFailure } from "@/lib/action-error"
@@ -162,7 +163,10 @@ export async function deleteHabit(id: string): Promise<ActionResult> {
  * `mini`: the small version was done — still counts for the streak.
  * Marking an already-checked day again switches between mini and full.
  */
-export async function toggleHabitLog(habitId: string, date: string, done: boolean, mini = false): Promise<ActionResult> {
+/** A check-in's result; now and then it brings a surprise reward for the profile (lib/profile-style.ts). */
+export type ToggleResult = ActionResult | { ok: true; reward: RewardItem }
+
+export async function toggleHabitLog(habitId: string, date: string, done: boolean, mini = false): Promise<ToggleResult> {
   const { t } = await getActionT()
   if (!z.uuid().safeParse(habitId).success) return { ok: false, error: t.validation.invalidInput }
   if (!isISODate(date)) return { ok: false, error: t.validation.invalidDate }
@@ -191,8 +195,16 @@ export async function toggleHabitLog(habitId: string, date: string, done: boolea
     // after the response: if this habit is part of a pact, nudge the partner
     after(() => nudgePactPartner(supabase, habitId))
   }
+  // the database decides (rare, capped, the same answer all day); only for today's check-ins
+  const reward = done && date === today ? await maybeSurprise(supabase, today) : null
   refresh()
-  return { ok: true }
+  return reward ? { ok: true, reward } : { ok: true }
+}
+
+async function maybeSurprise(supabase: Awaited<ReturnType<typeof createClient>>, today: string): Promise<RewardItem | null> {
+  const { data, error } = await supabase.rpc("grant_surprise", { p_today: today })
+  if (error) console.error("grant_surprise failed", error.code, error.message) // never block a check-in
+  return isRewardItem(data) ? data : null
 }
 
 /**

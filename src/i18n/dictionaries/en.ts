@@ -915,7 +915,23 @@ export const en = {
     partnerProof: (name: string) => `${name}'s proof`,
     open: "Open photo",
   },
+  surprise: {
+    banner: (name: string) => `A new banner for your profile: ${name}`,
+    accent: (name: string) => `A new accent color for your profile: ${name}`,
+    text: "It's in Settings, under Profile look. These turn up now and then, after a check-in.",
+    open: "Have a look",
+  },
   appearance: {
+    names: {
+      banner: {
+        aurora: "Aurora", forest: "Forest", ocean: "Ocean", sunset: "Sunset", berry: "Berry", ember: "Ember",
+        midnight: "Midnight", mono: "Graphite", harbor: "Harbor", plum: "Plum", cocoa: "Cocoa", ink: "Ink",
+      },
+      accent: {
+        emerald: "Emerald", sky: "Sky", violet: "Violet", rose: "Rose", amber: "Amber", orange: "Orange",
+        teal: "Teal", slate: "Slate", lime: "Lime", fuchsia: "Fuchsia", indigo: "Indigo",
+      },
+    },
     title: "Profile look",
     description: "Make your profile yours — this is what friends see in pacts, challenges and on your public page.",
     preview: "Preview",

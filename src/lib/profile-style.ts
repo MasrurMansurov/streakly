@@ -14,6 +14,11 @@ export const BANNERS = {
   ember: "#854d0e",
   midnight: "#1e293b",
   mono: "#27272a",
+  // surprise rewards (lib comment below): not offered until someone has them
+  harbor: "#115e59",
+  plum: "#581c87",
+  cocoa: "#57381f",
+  ink: "#1e1b4b",
 } as const
 
 // a fixed, irregular "activity" pattern (opacity per cell), 12 columns × 4 rows
@@ -50,7 +55,32 @@ export const ACCENTS = {
   orange: "#f97316",
   teal: "#14b8a6",
   slate: "#64748b",
+  // surprise rewards
+  lime: "#65a30d",
+  fuchsia: "#c026d3",
+  indigo: "#6366f1",
 } as const
+
+/**
+ * Surprise rewards (growth plan 4.3): now and then, right after a check-in,
+ * one of these turns up (the database decides: grant_surprise). They're never
+ * shown before someone has them — no locked tiles, no countdown. Keep in sync
+ * with the migration (a test checks).
+ */
+export const REWARD_BANNERS = ["harbor", "plum", "cocoa", "ink"] as const
+export const REWARD_ACCENTS = ["lime", "fuchsia", "indigo"] as const
+export type RewardItem = `banner:${(typeof REWARD_BANNERS)[number]}` | `accent:${(typeof REWARD_ACCENTS)[number]}`
+export const REWARD_ITEMS: RewardItem[] = [
+  ...REWARD_BANNERS.map((b) => `banner:${b}` as const),
+  ...REWARD_ACCENTS.map((a) => `accent:${a}` as const),
+]
+export const isRewardItem = (v: unknown): v is RewardItem => typeof v === "string" && (REWARD_ITEMS as string[]).includes(v)
+
+/** The banners / accents someone can pick: the free ones plus the rewards they have. */
+export function pickable<K extends string>(keys: readonly K[], kind: "banner" | "accent", owned: readonly string[]): K[] {
+  const rewards: readonly string[] = kind === "banner" ? REWARD_BANNERS : REWARD_ACCENTS
+  return keys.filter((k) => !rewards.includes(k) || owned.includes(`${kind}:${k}`))
+}
 
 /** Every value the database may hold; "gradient" and "glow" are legacy and now draw as a ring. */
 export const FRAMES = ["none", "ring", "gradient", "glow"] as const

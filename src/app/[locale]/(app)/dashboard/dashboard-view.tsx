@@ -32,6 +32,7 @@ import type { DayFeeling } from "@/lib/insights"
 import { FeelingCard } from "./feeling-card"
 import type { Challenge } from "@/lib/challenges"
 import { isAnnounced, OPEN_CHALLENGE, type OpenLine } from "@/lib/open-challenge"
+import type { RewardItem } from "@/lib/profile-style"
 import { ChallengesCard } from "@/components/challenges/challenges-card"
 import type { Pause, Repair } from "@/lib/data"
 import { findInsights } from "@/lib/insights"
@@ -42,7 +43,7 @@ import { Card } from "@/components/ui/card"
 import type { Habit, HabitLog } from "@/lib/data"
 import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
-import { formatDay } from "@/i18n"
+import { formatDay, localizePath } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
 import { clientToday } from "@/lib/day-start-client"
@@ -278,10 +279,22 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
       try {
         const res = await toggleHabitLog(habitId, date, done, mini)
         if (!res.ok) toast.error(res.error)
+        else if ("reward" in res) showReward(res.reward)
       } catch {
         // the request never reached the server: keep it for later
         updateQueue((q) => enqueue(q, { habitId, date, done, mini }))
       }
+    })
+  }
+
+  // a surprise reward (rare, decided by the database): say what it is and where it lives — no fanfare
+  function showReward(item: RewardItem) {
+    const [kind, key] = item.split(":") as ["banner" | "accent", string]
+    const name = (t.appearance.names[kind] as Record<string, string>)[key] ?? key
+    toast(t.surprise[kind](name), {
+      description: t.surprise.text,
+      duration: 10_000,
+      action: { label: t.surprise.open, onClick: () => router.push(localizePath(locale, "/settings#appearance")) },
     })
   }
 

@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label"
 import { useI18n } from "@/i18n/client"
 import type { AchievementId } from "@/lib/achievements"
 import { habitColor } from "@/lib/habit-colors"
-import { ACCENTS, asAccent, asBanner, asFrame, BANNERS, bannerBackground, PICKABLE_FRAMES, type AccentKey, type BannerKey, type FrameKey } from "@/lib/profile-style"
+import { ACCENTS, asAccent, asBanner, asFrame, BANNERS, bannerBackground, pickable, PICKABLE_FRAMES, type AccentKey, type BannerKey, type FrameKey } from "@/lib/profile-style"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 
@@ -37,6 +37,8 @@ type Props = {
     featured_habit_id: string | null
   }
   earned: AchievementId[]
+  /** surprise rewards I have — the only reward presets shown */
+  rewards: string[]
   habits: { id: string; name: string; color: string; streak: string }[]
 }
 
@@ -51,7 +53,7 @@ async function compressBanner(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.85))
 }
 
-export function AppearanceCard({ userId, profile, earned, habits }: Props) {
+export function AppearanceCard({ userId, profile, earned, rewards, habits }: Props) {
   const { t } = useI18n()
   const a = t.appearance
   const [banner, setBanner] = useState<BannerKey>(asBanner(profile.banner))
@@ -141,13 +143,13 @@ export function AppearanceCard({ userId, profile, earned, habits }: Props) {
         <div className="grid gap-2">
           <Label id="banner-label">{a.banner}</Label>
           <div role="radiogroup" aria-labelledby="banner-label" className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-            {(Object.keys(BANNERS) as BannerKey[]).map((key) => (
+            {pickable(Object.keys(BANNERS) as BannerKey[], "banner", rewards).map((key) => (
               <button
                 key={key}
                 type="button"
                 role="radio"
                 aria-checked={!bannerUrl && banner === key}
-                aria-label={key}
+                aria-label={a.names.banner[key]}
                 onClick={() => {
                   setBanner(key)
                   if (bannerUrl) {
@@ -199,13 +201,13 @@ export function AppearanceCard({ userId, profile, earned, habits }: Props) {
           <div className="grid gap-2">
             <Label id="accent-label">{a.accent}</Label>
             <div role="radiogroup" aria-labelledby="accent-label" className="flex flex-wrap gap-2">
-              {(Object.keys(ACCENTS) as AccentKey[]).map((key) => (
+              {pickable(Object.keys(ACCENTS) as AccentKey[], "accent", rewards).map((key) => (
                 <button
                   key={key}
                   type="button"
                   role="radio"
                   aria-checked={accent === key}
-                  aria-label={key}
+                  aria-label={a.names.accent[key]}
                   onClick={() => setAccent(key)}
                   className={cn(
                     "flex size-8 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition",

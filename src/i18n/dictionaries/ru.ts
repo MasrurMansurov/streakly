@@ -917,7 +917,23 @@ export const ru: Dictionary = {
     partnerProof: (name: string) => `Доказательство: ${name}`,
     open: "Открыть фото",
   },
+  surprise: {
+    banner: (name: string) => `Новый баннер для профиля: «${name}»`,
+    accent: (name: string) => `Новый цвет акцента для профиля: «${name}»`,
+    text: "Он уже в настройках, в разделе «Оформление профиля». Такое бывает изредка, после отметки.",
+    open: "Посмотреть",
+  },
   appearance: {
+    names: {
+      banner: {
+        aurora: "Аврора", forest: "Лес", ocean: "Океан", sunset: "Закат", berry: "Ягода", ember: "Угли",
+        midnight: "Полночь", mono: "Графит", harbor: "Гавань", plum: "Слива", cocoa: "Какао", ink: "Чернила",
+      },
+      accent: {
+        emerald: "Изумруд", sky: "Небо", violet: "Фиалка", rose: "Роза", amber: "Янтарь", orange: "Апельсин",
+        teal: "Бирюза", slate: "Сланец", lime: "Лайм", fuchsia: "Фуксия", indigo: "Индиго",
+      },
+    },
     title: "Оформление профиля",
     description: "Сделайте профиль своим — так вас видят друзья в пактах, челленджах и на публичной странице.",
     preview: "Превью",

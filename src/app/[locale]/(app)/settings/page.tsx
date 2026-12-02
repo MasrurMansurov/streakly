@@ -102,6 +102,7 @@ async function Settings() {
             userId={look.userId}
             profile={profile}
             earned={look.earned}
+            rewards={look.rewards}
             habits={look.habits.map((h) => ({ ...h, streak: t.habit.streak(h.streak.current, h.streak.unit) }))}
           />
         </section>

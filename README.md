@@ -80,7 +80,8 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 | Do it when you remember | **One-tap check-in from the notification**, app-icon badge, **mini versions** ("at least 1 page") | Friction at the moment of intent is where habits die |
 | Tie habits to a moment | **If-then plans** ("After my morning coffee → read") | Implementation intentions: d = 0.65 across 94 tests |
 | Comparison beats support | **Challenges** with standings and a soft stake, **pacts** (a shared streak that grows only when both check in), a **leaderboard** with ranks | In RCTs, competition and peer comparison outperform "supportive" designs |
-| Show people their own patterns | **Insights**: habits that go together, weak weekdays, "never miss twice" rate | Self-monitoring works best when it's specific and actionable |
+| Show people their own patterns — honestly | **Insights** and **"How you felt"**: habits that go together, a weak weekday, mood on days with vs. without a habit — each tested against chance before it's shown | Self-monitoring works when it's specific; a pattern that's really noise teaches the wrong thing |
+| Landmarks start things | **Fresh start** on a new week, month, year or the end of a break; an open **January challenge** | People begin after temporal landmarks — and put things off *until* one, so it speaks only on the day itself |
 
 ## Features
 
@@ -101,11 +102,14 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 - **Habit strength** — once a week, right after a check-in, one question: "How automatic does it feel now?" (1–5, a simplified SRBAI). Strength = 60% how automatic + 40% consistency over 4 weeks, with a weekly chart on the habit page.
 - **Graduation at 66 days** — when a habit is 66+ days old, the last two checks are 4+ and 80%+ of the goal was met for 4 weeks, it can graduate to **On autopilot**: still trackable, but no longer "due" and never reminded (Lally et al., 2010: a median of 66 days to automaticity).
 - **AI letter of the week** (optional) — a short, specific note about your week written by Claude (`claude-opus-5-5`, low effort, server-side refusal fallback, cached system prompt) from aggregated numbers only (habit names, counts, streaks, patterns, mood averages — no notes, photos or email). One per week, stored; the card appears only when `ANTHROPIC_API_KEY` is set.
-- **Mood & energy** in one tap each on the Today screen; Insights show which habit lifts them ("on days with “Run” your mood is 4.2 of 5 vs 3.1").
+- **Mood & energy** in one tap each on the Today screen.
+- **"How you felt"** on each habit page — your mood and energy on days with the habit vs. without it, same day or the next day, drawn as two dots on the 1–5 scale. It's an honest n-of-1 comparison: compared within each weekday (so "I run on Saturdays and Saturdays are nicer" doesn't count), a verdict only from 14+ days on each side with a 90% block-bootstrap interval and Cliff's δ, "about the same" when it is, and a plain note that this isn't cause and effect.
 
 ### Progress & insights
 - **Weekly review** — this week vs. the same days of last week, an 8-week trend, the habit on a roll and the one falling behind.
-- **Insights** from the last 12 weeks — habits that go together ("on days you run, you read 85% vs 40%"), a habit's weak weekday, your "never miss twice" recovery rate, and a nudge to add a plan to a struggling habit.
+- **Insights** from the last 12 weeks — habits that go together ("on days you run, you read 85% vs 40%"), a habit's weak weekday, the habit that goes with how you feel, your "never miss twice" recovery rate, and a nudge to add a plan to a struggling habit.
+- **Honest by test, not by hope.** Every pattern is checked with a permutation test (shuffling within weekdays, so the calendar can't fake a link) and the Benjamini–Yekutieli correction across everything tried. Permanent tests run each insight on simulated people with *no* real pattern: it may fire for at most 5% of them (habit pairs and weak weekdays measured 0–3%), and it must still find a real one.
+- **Fresh start** — on a landmark (1 January, the 1st of a month, the day after a break, a Monday) Today lists the habits that went quiet, each with "Today" (and its mini version) or "Let go" (archive, with undo). Present tense, only on the day itself, Mondays at most every two weeks, nothing if nothing went quiet.
 - **Activity heatmap** (26 weeks), a 30-day chart, a 12-month heatmap per habit, **achievements** drawn as CSS medals.
 
 ### Try, invite, share
@@ -115,13 +119,17 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 - **First-party analytics** — where people come from (UTM / referrer, first touch) and a growth funnel in SQL: sign-ups → activated → week-2 retention → invited / shared. No third-party trackers.
 
 ### Social
-- **Find people** by name or @username and follow public profiles; a 7-day feed of their check-ins.
+- **Find people** by name or @username and follow public profiles; a 7-day feed of their check-ins with a **high five** on each, and a gentle **nudge** (once a day) for a friend who hasn't checked in yet.
+- **Shared streaks** — with every mutual friend, a light streak that grows on days you both check in any non-private habit, no setup and no photos.
 - **Pacts** — invite someone you follow: each commits one habit, the duo streak grows only on days you *both* check in, and your partner gets a push ("your turn" / "you both did it").
 - **Proof & a shared moment** — attach a photo or a note to a pact check-in. Your partner's proof for the day **unlocks only after you've checked in yourself** (BeReal-style), enforced by RLS on the table and on the private Storage bucket. Photos are compressed in the browser and kept for 30 days.
 - **Challenges** — a 7/14/30-day duel or group of 2–6 people you follow: everyone commits a habit, one point per day, live standings, an optional soft stake ("loser buys coffee"), results and a rematch.
+- **Open challenge "January: never miss twice"** at `/c/january-2027` — one public link, anyone with an account joins with one of their daily habits. The rule is the product's own: a missed day happens, two in a row is what counts (vacation and repaired days aren't misses). The board shows a place, a day count and a name only for public profiles — never which habit someone picked. Owned by nobody, so no deleted account can take it with it.
 - **Leaderboard** of the last 30 days (score = check-ins + 2 × active days) with ranks from Newcomer to Legend.
 - **Share cards** — a 1080×1080 PNG for the week, month or "My year in habits", shared via the Web Share API, downloaded, or copied as a Wordle-style emoji grid.
-- **Profile look, Discord-style** — a banner (8 gradients or your own image), an accent colour, an avatar frame (ring, gradient, glow), status and pronouns, a showcase of up to 3 earned badges, a pinned habit with its streak, and up to 3 links — edited with a live preview. Checked in Postgres: preset keys only, https links only, badges you've actually earned, a pinned habit that's yours.
+- **Profile look** — a banner (8 deep colors with a strip of activity cells, or your own image), an accent colour, an avatar ring, status and pronouns, a showcase of up to 3 earned badges, a pinned habit with its streak, and up to 3 links — edited with a live preview. Checked in Postgres: preset keys only, https links only, badges you've actually earned, a pinned habit that's yours.
+- **Surprise rewards** — now and then, right after a check-in, a new banner or accent turns up. Never announced in advance: no locked tiles, no countdown. The database decides (7+ days of check-ins, at most one every 3 weeks, one fixed draw per person and day so re-tapping can't re-roll it) and a trigger lets you pick only what you have.
+- **Invite gifts** — when someone joins through your link, you both get a spare streak repair.
 - **Public profile** at `/u/<username>` (opt-in) with a generated link preview.
 
 ### Reminders, PWA & offline
@@ -162,6 +170,7 @@ src/
 │   │   ├── leaderboard/        # public, cached
 │   │   ├── u/[username]/       # public profile + generated OG image
 │   │   ├── i/[code]/           # invite link page + its link preview
+│   │   ├── c/[slug]/           # open challenge (public board, join with a daily habit)
 │   │   ├── login/ privacy/ terms/
 │   ├── actions/                # Server Actions — each re-checks the session, validates with zod
 │   ├── api/checkin/            # one-tap check-in for notification buttons (same-origin only)
@@ -174,11 +183,13 @@ src/
     ├── data.ts                 # data access layer (server-only)
     ├── streaks.ts              # streaks, freezes, repairs, vacation bridges   ┐
     ├── insights.ts review.ts   # patterns, weekly review                       │ pure,
+    ├── stats.ts feeling-compare.ts  # permutation tests, BY, bootstrap, n-of-1 │
+    ├── fresh-start.ts open-challenge.ts                                        │
     ├── pacts.ts share.ts       # duo streaks, share-card summaries              │ unit-tested
     ├── ranks.ts offline-queue.ts csv.ts dates.ts …                             ┘
     └── supabase/               # server, browser, proxy and public clients + generated types
 supabase/
-├── migrations/                 # schema, RLS policies, functions, triggers, cron (39 migrations)
+├── migrations/                 # schema, RLS policies, functions, triggers, cron (49 migrations)
 └── functions/send-reminders/   # Web Push: daily reminders, pact nudges, test pushes
 public/sw.js                    # service worker: push, notification actions, offline cache
 ```
@@ -198,6 +209,9 @@ auth.users ─1:1─ profiles (username, display_name, bio, avatar_url, is_publi
                    ├─n:m─ pacts (inviter/invitee + their habits, status)  one per pair
                    │        └─1:n─ pact_proofs (day, note, photo_path)      partner sees after own check-in
                    ├─n:m─ challenges ─ challenge_members (habit, status)   2–6 people, stake, dates
+                   │        (is_public + slug: open challenges, no owner, a public board)
+                   ├─1:n─ cheers (high fives, nudges)  ·  streak_gifts (invite gifts)
+                   ├─1:n─ profile_rewards (banner:… / accent:…, given_on)  surprise rewards
                    ├─1:n─ habit_strength (week_start, score 1–5)  ·  habits.graduated_at
                    ├─1:n─ daily_moods (day, mood, energy)
                    ├─1:1─ reminder_settings (time, timezone, locale, enabled)
@@ -220,7 +234,7 @@ auth.users ─1:1─ profiles (username, display_name, bio, avatar_url, is_publi
 Security is enforced in Postgres, not in the UI:
 - **RLS on every table.** Owners have full access; anyone may *read* rows of profiles that opted into `is_public`. A trigger checks that a log belongs to a habit of the same user.
 - **Column-level grants** where an update must be narrow (e.g. only the invitee can accept a pact; logs can only switch mini ↔ full; pauses can only end earlier — enforced by a trigger, so vacation can't cover the past).
-- **`security definer` only when needed, and minimal:** `my_pacts()` and `my_challenges()` reveal other members' dates only for the one habit they committed, only to fellow members; `follow_counts()` returns two numbers; `delete_my_account()` deletes only `auth.uid()`. Aggregates like `leaderboard()` and `achievement_stats()` are `security invoker`, so RLS applies.
+- **`security definer` only when needed, and minimal:** `my_pacts()` and `my_challenges()` reveal other members' dates only for the one habit they committed, only to fellow members; `public_challenge_board()` gives strangers a place, a day count and a public name — never a habit or a date; `grant_surprise()` is the only way a reward is written; `follow_counts()` returns two numbers; `delete_my_account()` deletes only `auth.uid()`. Aggregates like `leaderboard()` and `achievement_stats()` are `security invoker`, so RLS applies.
 - **Inputs that reach PostgREST filters are validated** (UUIDs) or reduced to a safe character set (people search).
 - **Secrets** (VAPID keys, the cron token) live in Supabase Vault; nothing sensitive is in env vars or the repo.
 - **Demo guests** (anonymous sign-in) are held back by *restrictive* RLS policies — no follows, invites, pacts, challenges, uploads, push or AI letters, no public profile — and the same checks inside the `security definer` functions they could reach.
@@ -228,8 +242,8 @@ Security is enforced in Postgres, not in the UI:
 
 ## Testing & CI
 
-- **121 unit tests** (Vitest) for the pure logic: streaks, freezes, repairs, vacation bridges, comebacks, insights, weekly review, duo streaks, ranks, share summaries, year in review, attribution, the offline queue, CSV — including TS ↔ SQL parity of the streak rules.
-- **78 end-to-end runs** (Playwright) against a real build — two-user pacts, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The same suite runs against production with `E2E_BASE_URL`.
+- **172 unit tests** (Vitest) for the pure logic: streaks, freezes, repairs, vacation bridges, comebacks, insights (including the no-pattern simulations), the feeling comparison, fresh starts, the open challenge, weekly review, duo streaks, ranks, share summaries, year in review, attribution, the offline queue, CSV — plus TS ↔ SQL parity of the streak rules and of every list the database checks (badges, profile presets, rewards, growth events).
+- **114 end-to-end runs** (Playwright) against a real build — two-user pacts and high fives, the open challenge, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The same suite runs against production with `E2E_BASE_URL`.
 - **GitHub Actions** runs lint, typecheck, unit tests and a production build on every push.
 
 ```bash
@@ -275,13 +289,12 @@ Vercel deploys `main` automatically. Functions run in `fra1` (see `vercel.json`)
 
 ## Roadmap
 
-Done in the latest rounds: a no-sign-up demo, invite links, the year in review, first-party growth analytics, per-habit reminders with sound, private habits, comeback bonuses, a 320px-proof phone layout — on top of one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges with soft stakes and pacts with a shared daily moment.
+Done in the latest rounds: honest insights (tested against chance) and "How you felt" on every habit, high fives and nudges, shared streaks with friends, invite gifts, an open January challenge, fresh-start prompts on landmarks, surprise profile rewards — on top of a no-sign-up demo, invite links, the year in review, per-habit reminders, private habits, comeback bonuses, one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges and pacts.
 
 Next:
-- [ ] High-fives and nudges in the friends feed
-- [ ] A light shared streak with up to 5 friends (no photo needed)
-- [ ] "Fresh start" prompts and an open "January without misses" challenge
 - [ ] Squads of 5–6 with a weekly comparison
+- [ ] A voluntary "points at stake" mode: lose them if you miss two days in a row
+- [ ] Fresh-start lines in the daily push
 - [ ] A **Telegram bot** for check-ins
 
 ## License & credits
