@@ -446,6 +446,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           {/* someone who signed up from the challenge page starts here, with no habits yet: the way back */}
           {openLine}
           {lab && <LabLine line={lab} />}
+          {/* an experiment participant rates the morning here even with no habits — that rating is the result */}
+          {lab && lab.kind !== "invite" && <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} />}
         </>
       ) : (
         <>

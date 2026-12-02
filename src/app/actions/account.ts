@@ -34,7 +34,7 @@ export async function exportMyData(): Promise<ExportResult> {
   const supabase = await createClient()
 
   try {
-    const [habits, logs, notes, moods] = await Promise.all([
+    const [habits, logs, notes, moods, experiments, rewards] = await Promise.all([
       all((a, b) =>
         supabase
           .from("habits")
@@ -50,6 +50,24 @@ export async function exportMyData(): Promise<ExportResult> {
         supabase.from("habit_notes").select("habit_id, log_date, note").eq("user_id", user.id).range(a, b)
       ),
       all((a, b) => supabase.from("daily_moods").select("day, mood, energy").eq("user_id", user.id).order("day").range(a, b)),
+      // Lab experiments with their "did it happen?" nights (one row each, at most a few)
+      supabase
+        .from("experiments")
+        .select("id, protocol, joined_on, seed")
+        .eq("user_id", user.id)
+        .then(async ({ data }) => {
+          const ids = (data ?? []).map((e) => e.id)
+          const { data: nights } = ids.length
+            ? await supabase.from("experiment_nights").select("experiment_id, night, followed").in("experiment_id", ids).order("night")
+            : { data: [] }
+          return (data ?? []).map((e) => ({ ...e, nights: (nights ?? []).filter((n) => n.experiment_id === e.id) }))
+        }),
+      supabase
+        .from("profile_rewards")
+        .select("item, given_on")
+        .eq("user_id", user.id)
+        .order("given_on")
+        .then(({ data }) => data ?? []),
     ])
 
     const noteOf = new Map(notes.map((n) => [`${n.habit_id}|${n.log_date}`, n.note]))
@@ -66,6 +84,19 @@ export async function exportMyData(): Promise<ExportResult> {
       rows.push([])
       rows.push(["day", "mood_1_to_5", "energy_1_to_5"])
       for (const m of moods) rows.push([m.day, m.mood, m.energy])
+    }
+    if (experiments.length > 0) {
+      rows.push([])
+      rows.push(["experiment", "joined", "seed", "night", "it_happened"])
+      for (const e of experiments) {
+        if (e.nights.length === 0) rows.push([e.protocol, e.joined_on, e.seed, null, null])
+        for (const n of e.nights) rows.push([e.protocol, e.joined_on, e.seed, n.night, n.followed ? "yes" : "no"])
+      }
+    }
+    if (rewards.length > 0) {
+      rows.push([])
+      rows.push(["profile_reward", "given_on"])
+      for (const r of rewards) rows.push([r.item, r.given_on])
     }
 
     const today = new Date().toISOString().slice(0, 10)

@@ -7,7 +7,7 @@ export type LegalDoc = {
   sections: { heading: string; paragraphs?: string[]; items?: string[] }[]
 }
 
-export const LEGAL_UPDATED = "2026-11-25"
+export const LEGAL_UPDATED = "2026-12-02"
 export const CONTACT_URL = "https://github.com/MasrurMansurov/streakly/issues"
 
 const privacy: Record<Locale, LegalDoc> = {
@@ -24,6 +24,8 @@ const privacy: Record<Locale, LegalDoc> = {
           "Profile: username, display name, bio, profile photo and whether your profile is public.",
           "Your activity: habits, check-ins, notes on check-ins and the people you follow.",
           "How you feel: the mood and energy ratings (1–5) you give a day. Only you see them; they are used to compare days with and without a habit.",
+          "Experiments (Streakly Lab), if you join one: which experiment, the day you joined, the random layout of your nights and your optional \"did it happen?\" answers. Only you see them; your result is worked out from them and your ratings.",
+          "Profile rewards: the occasional banner or accent color you receive after a check-in, and the day you got it.",
           "Pacts and challenges: who you invite, which habit you commit and your check-in days for it. Proof photos and notes you add to a pact check-in.",
           "Reminders: the time, time zone and language you choose, and the push subscription your browser creates when you turn reminders on.",
           "Usage statistics: anonymous page views and performance metrics (Vercel Web Analytics and Speed Insights). They use no cookies and don't identify you.",
@@ -66,7 +68,7 @@ const privacy: Record<Locale, LegalDoc> = {
       {
         heading: "How long we keep it",
         paragraphs: [
-          "We keep your data while your account exists. When you delete your account, your profile, habits, check-ins, notes, mood and energy ratings, follows, reminders and photo are deleted immediately; copies may remain in hosting providers' backups for a short time before they are overwritten.",
+          "We keep your data while your account exists. When you delete your account, your profile, habits, check-ins, notes, mood and energy ratings, experiments, profile rewards, follows, reminders and photo are deleted immediately; copies may remain in hosting providers' backups for a short time before they are overwritten.",
           "Proof photos in pacts are kept for 30 days, and removed sooner when the pact ends.",
         ],
       },
@@ -105,6 +107,8 @@ const privacy: Record<Locale, LegalDoc> = {
           "Профиль: имя пользователя, отображаемое имя, описание, фото и настройка публичности.",
           "Ваша активность: привычки, отметки, заметки к отметкам и люди, на которых вы подписаны.",
           "Самочувствие: оценки настроения и энергии (1–5), которые вы ставите дню. Их видите только вы; они нужны, чтобы сравнить дни с привычкой и без неё.",
+          "Опыты (Streakly Lab), если вы участвуете: какой опыт, день вступления, случайная раскладка ваших ночей и необязательные ответы «получилось». Их видите только вы; по ним и вашим оценкам считается ваш результат.",
+          "Награды профиля: баннер или цвет акцента, который изредка приходит после отметки, и день, когда он пришёл.",
           "Пакты и челленджи: кого вы приглашаете, какую привычку выбрали и дни отметок по ней. Фото и заметки-доказательства, которые вы прикладываете к отметке в пакте.",
           "Напоминания: выбранные время, часовой пояс и язык, а также push-подписка, которую создаёт браузер при включении напоминаний.",
           "Статистика использования: анонимные просмотры страниц и показатели скорости (Vercel Web Analytics и Speed Insights). Они не используют cookie и не определяют вас лично.",
@@ -147,7 +151,7 @@ const privacy: Record<Locale, LegalDoc> = {
       {
         heading: "Сколько мы храним данные",
         paragraphs: [
-          "Пока существует ваш аккаунт. При удалении аккаунта профиль, привычки, отметки, заметки, оценки самочувствия, подписки, напоминания и фото удаляются сразу; копии могут недолго оставаться в резервных копиях хостинг-провайдеров, пока не будут перезаписаны.",
+          "Пока существует ваш аккаунт. При удалении аккаунта профиль, привычки, отметки, заметки, оценки самочувствия, опыты, награды профиля, подписки, напоминания и фото удаляются сразу; копии могут недолго оставаться в резервных копиях хостинг-провайдеров, пока не будут перезаписаны.",
           "Фото-доказательства в пактах хранятся 30 дней и удаляются раньше, если пакт завершён.",
         ],
       },

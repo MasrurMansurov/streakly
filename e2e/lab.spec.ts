@@ -48,6 +48,8 @@ test("join, see it on Today, leave", async ({ browser }) => {
     // Today: before the season a countdown, during it tonight's condition (the tester has no habits: the line sits under the templates)
     await page.goto("/en/dashboard")
     await expect(page.locator('a[href$="/lab/phone-night"]').first()).toContainText(/Phone experiment: starts|Night \d+ of 31/)
+    // with no habits at all, the morning energy rating is still there: it is the experiment's result
+    await expect(page.getByRole("radiogroup", { name: "Energy" })).toBeVisible()
   } finally {
     await page.goto(URL)
     await page.getByRole("button", { name: "Leave the experiment" }).click()
