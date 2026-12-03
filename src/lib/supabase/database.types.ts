@@ -56,9 +56,9 @@ export type Database = {
         Relationships: []
       }
       experiments: {
-        Row: { block_days: number; created_at: string; id: string; joined_on: string; outcome: string; outcome_lag: number; protocol: string; season_end: string; season_start: string; seed: string; user_id: string }
+        Row: { block_days: number; created_at: string; decided_at: string | null; decision: string | null; id: string; joined_on: string; outcome: string; outcome_lag: number; protocol: string; season_end: string; season_start: string; seed: string; user_id: string }
         Insert: { protocol: string; joined_on: string }
-        Update: Record<string, never>
+        Update: { decision?: string | null; decided_at?: string | null }
         Relationships: []
       }
       experiment_nights: {

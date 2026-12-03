@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { addDays, type ISODate } from "./dates"
-import { analyze, assignment, blocks, conditionOn, labLine, pairs, PHONE_NIGHT, revealOpen } from "./lab"
+import { ALL_PROTOCOLS, analyze, anyProtocol, assignment, blocks, conditionOn, isRolling, labLine, pairs, PHONE_NIGHT, revealOpen, ROLLING_PROTOCOLS, seasonFor } from "./lab"
 import { seededRandom } from "./stats"
 
 const P = PHONE_NIGHT
@@ -161,5 +161,52 @@ describe("the Today line", () => {
     expect(labLine(P, "2027-02-01", me())).toEqual({ kind: "waiting", slug: "phone-night" })
     expect(labLine(P, "2027-02-02", me())).toEqual({ kind: "result", slug: "phone-night" })
     expect(labLine(P, "2027-02-20", me())).toBeNull()
+  })
+})
+
+describe("rolling protocols (28 nights from the day you join)", () => {
+  it("a season of 28 nights, 14 blocks, balanced 7/7, from the join day", () => {
+    for (const r of ROLLING_PROTOCOLS) {
+      const season = seasonFor(r, "2027-03-10")
+      expect(season.start).toBe("2027-03-10")
+      expect(season.end).toBe("2027-04-06")
+      expect(blocks(season)).toHaveLength(14)
+      const nights = assignment(season, "s")
+      expect(nights).toHaveLength(28)
+      expect(nights.filter((c) => c === "B")).toHaveLength(14)
+    }
+  })
+
+  it("honest on 28 nights: no effect → 'clear' rarely; +1 point → usually found", () => {
+    const r = ROLLING_PROTOCOLS[0]
+    const p = seasonFor(r, "2027-02-01")
+    let falseClear = 0
+    let found = 0
+    const N = 120
+    for (let i = 0; i < N; i++) {
+      for (const [effect, count] of [
+        [0, () => falseClear++],
+        [1, () => found++],
+      ] as const) {
+        const seed = `roll-${effect}-${i}`
+        const random = seededRandom(`w:${seed}`)
+        const ratings: Ratings = new Map()
+        assignment(p, seed).forEach((c, n) => {
+          const v = Math.round(3 + (c === "B" ? effect : 0) + (random() + random() + random() - 1.5) * 1.6)
+          ratings.set(addDays(p.start, n + 1), { mood: null, energy: Math.min(5, Math.max(1, v)) })
+        })
+        const res = analyze(p, seed, pairs(p, seed, p.start, ratings, addDays(p.end, 2)), { rounds: 299 })
+        if (res.level === "clear" && (effect === 0 || res.diff > 0)) count()
+      }
+    }
+    expect(falseClear / N).toBeLessThanOrEqual(0.12)
+    expect(found / N).toBeGreaterThanOrEqual(0.7)
+  }, 120_000)
+
+  it("every slug is known once, and none collides with a fixed protocol", () => {
+    const slugs = ALL_PROTOCOLS.map((p) => p.slug)
+    expect(new Set(slugs).size).toBe(slugs.length)
+    expect(anyProtocol("three-lines")).toMatchObject({ outcome: "mood", seasonDays: 28 })
+    expect(isRolling(anyProtocol("phone-night")!)).toBe(false)
   })
 })

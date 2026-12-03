@@ -70,6 +70,35 @@ export const PHONE_NIGHT: LabProtocol = {
 export const LAB_PROTOCOLS = [PHONE_NIGHT] as const
 export const labProtocol = (slug: string): LabProtocol | null => LAB_PROTOCOLS.find((p) => p.slug === slug) ?? null
 
+/**
+ * Rolling protocols (Lab stage 2): a season of `seasonDays` nights starts on the
+ * night you join. Every one is read on the next morning's rating (lag 1): the
+ * night comes first, the rating after — a same-day outcome could be rated
+ * before the change happened. Phrased as questions, nothing risky to do or skip.
+ * Their texts live in the dictionaries (lab.protocols); their rows in the
+ * protocols table must match (lab-db.test.ts). Once someone has joined, a
+ * protocol never changes — a changed one gets a new slug.
+ */
+export type RollingProtocol = Pick<Season, "slug" | "outcome" | "outcomeLag" | "blockDays"> & { seasonDays: number }
+
+const rolling = (slug: string, outcome: Outcome): RollingProtocol => ({ slug, outcome, outcomeLag: 1, blockDays: 2, seasonDays: 28 })
+export const ROLLING_PROTOCOLS: readonly RollingProtocol[] = [
+  rolling("screens-off", "energy"),
+  rolling("no-late-caffeine", "energy"),
+  rolling("bed-by-23", "energy"),
+  rolling("evening-walk", "mood"),
+  rolling("three-lines", "mood"),
+]
+export type AnyProtocol = LabProtocol | RollingProtocol
+export const ALL_PROTOCOLS: readonly AnyProtocol[] = [...LAB_PROTOCOLS, ...ROLLING_PROTOCOLS]
+export const anyProtocol = (slug: string): AnyProtocol | null => ALL_PROTOCOLS.find((p) => p.slug === slug) ?? null
+export const isRolling = (p: AnyProtocol): p is RollingProtocol => "seasonDays" in p
+
+/** The season a rolling protocol gets when someone joins on `startOn` (the database does the same). */
+export function seasonFor(p: RollingProtocol, startOn: ISODate): Season {
+  return { slug: p.slug, outcome: p.outcome, outcomeLag: p.outcomeLag, blockDays: p.blockDays, start: startOn, end: addDays(startOn, p.seasonDays - 1) }
+}
+
 export const MIN_PER_ARM = 5
 export const VERDICT_PER_ARM = 10
 export const SAME_BAND = 0.4
