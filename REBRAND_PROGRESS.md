@@ -8,8 +8,8 @@ A new session continues from this file and `git log`. Status marks: `[x]` done, 
 - [x] Phase 2: name, brand strategy, visual direction
 - [x] **Checkpoint:** founder chose **Daylab, option B** (calm brand + small cell character) on 2026-12-04
 - [x] Phase 3: design system on branch `rebrand` (tokens, contrast, type, brand constant, logo and icons, hard-coded colors)
-- [ ] Phase 4: screens (in order, one commit per group)
-- [ ] Phase 5: QA (typecheck, lint, build, "after" screenshots, flows, metadata, old-name sweep, cleanup)
+- [x] Phase 4: screens
+- [x] Phase 5: QA (typecheck, lint, build, "after" screenshots, flows, metadata, old-name sweep, cleanup)
 
 ## Phase 1 findings
 
@@ -144,15 +144,15 @@ Known exceptions (by design, not text):
 - Habit colors: dot ≥ 3.8:1 (light) / 7.3:1 (dark), ink text ≥ 6.5:1.
 
 ## Screens checklist (phase 4)
-- [ ] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, header, bottom nav, footer
-- [ ] 2 Today (dashboard), daily progress, summary strip
-- [ ] 3 habit card, check-in, streak, heatmap
-- [ ] 4 habit create/edit dialog, templates
-- [ ] 5 progress, habit page (calendar/heatmap/stats), year in pixels, wrapped
-- [ ] 6 me/profile, public profile, settings, archive, friends, leaderboard
-- [ ] 7 login (sign in/up/reset), landing, lab, challenge, invite, legal, 404
-- [ ] 8 empty/loading/error states everywhere
-- [ ] brand text and metadata, README, manifest
+- [x] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, header, bottom nav, footer
+- [x] 2 Today (dashboard), daily progress, summary strip
+- [x] 3 habit card, check-in, streak, heatmap
+- [x] 4 habit create/edit dialog, templates
+- [x] 5 progress, habit page (calendar/heatmap/stats), year in pixels, wrapped
+- [x] 6 me/profile, public profile, settings, archive, friends, leaderboard
+- [x] 7 login (sign in/up/reset), landing, lab, challenge, invite, legal, 404
+- [x] 8 empty/loading/error states everywhere
+- [x] brand text and metadata, README, manifest
 
 ## Phase 3 notes
 - Tokens: `src/app/globals.css` (values changed, names kept; new: `change`, `habit-*`, `font-data`, `shadow-soft`, `duration-*`).
@@ -160,3 +160,26 @@ Known exceptions (by design, not text):
 - Fonts: Onest (UI), Martian Mono (`font-data`), Unbounded only for the wordmark (Cyrillic subset kept until phase 4 moves the remaining `font-brand` headings to Onest).
 - Symbol and icons: `scripts/brand-assets.mjs` draws `src/app/icon.svg`, `src/app/favicon.ico` (16/32/48), `src/app/apple-icon.png` (180, opaque), `public/icons/{icon-192,icon-512,maskable-512}.png`, `public/brand/{mark,mark-full-bleed}.svg`. Same paths as before. Rasterized with sharp.
 - Hard-coded colors moved to the palette: OG/share/wrapped images (dark paper + moss), confetti, activity chart, habit colors, ranks, profile banners/accents (keys unchanged). Still raw, by design: Google button colors (`oauth-buttons.tsx`), print sheets; landing demo and year-in-pixels are restyled in phase 4.
+
+
+## Phase 4–5 log
+Commits on `rebrand`: c0abb20 (phase 3), 93a8509 (name, shared, Today, check-in), 38163b5 (companion, Lab colors, error page, rest), d1e57d9 (docs), b4445cf (previews, offline page), 13e5690 (hints).
+- Companion (option B): `src/components/day-character.tsx`; places: empty Today, finished day, Lab season, Lab result, 404. Off switch: Settings → "The little cell" (`streakly:character`, device-local).
+- Not present as separate screens (nothing built): habit create/edit page (it's a dialog), calendar page (heatmaps live on the habit page and Progress), separate sign-up/reset pages (tabs on /login), loading.tsx (pages stream with Suspense skeletons). Added: `src/app/[locale]/error.tsx` (no error boundary existed).
+
+## QA evidence (2026-12-04)
+- `npm run typecheck` → "Types generated successfully", exit 0.
+- `npx eslint src e2e rebrand scripts` → no output (clean). (`npm run lint` on the whole tree also lints Playwright trace artifacts in test-results/ when a run left them — not source.)
+- `npm run lint:design` → clean. `npx vitest run` → 203 passed.
+- `npm run build` → success (routes incl. /favicon.ico, /icon.svg, /apple-icon.png, /manifest.webmanifest).
+- `npx playwright test` (full e2e, production build) → 120 passed.
+- Built HTML: title "… — Daylab", application-name, apple-mobile-web-app-title, og:site_name, og:image (+ alt), twitter:* all Daylab; theme-color #fbfaf7 / #110f0c; icon links favicon.ico (48), icon.svg, apple-touch-icon 180. Manifest name "Daylab — habits, honestly", colors paper. OG images render (dark paper, moss, clay Lab nights).
+- Screenshots: `rebrand/screenshots/before/` and `rebrand/screenshots/after/` — 120 each (13 public + 7 app routes × 375/768/1440 × light/dark). Local only (git-ignored, ~40 MB).
+
+## Old name kept on purpose
+- Browser storage keys `streakly:*` (incl. the new `streakly:character`), SW cache `streakly-v3`, notification tag `streakly`.
+- Export format id `streakly.checkins/v0`; DB setting `streakly.source`; SQL migration comments.
+- Test accounts `demo@streakly.dev`, `tester@streakly.dev`, passwords `streakly-demo/-tester`.
+- URLs: `streakly-pied-six.vercel.app` (SITE_URL, README links, IndexNow workflow, push VAPID subject), GitHub `MasrurMansurov/streakly`.
+- History: report file names (`reports/… Streakly.md`), `social/posts.md`, `docs/directories.md`, growth-plan history, README "Formerly Streakly".
+- `supabase/functions/send-reminders`: brand constant changed on the branch, **not deployed** (pilot freeze window: deploy before ~22 Dec or after 2 Feb, on the founder's word).
