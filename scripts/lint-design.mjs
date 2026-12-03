@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * lint:design — keeps Streakly from sliding back into the template look.
+ * lint:design — keeps Daylab from sliding back into the template look.
  * See reports/Интерфейс без признаков ИИ.md and docs/design/PRINCIPLES.md.
  *
  *   node scripts/lint-design.mjs        → exits 1 and lists every problem
  *
  * Checks
  *  1. UI code (.tsx): no raw Tailwind palette colors (bg-emerald-500, text-sky-700 …)
- *     — use the tokens: primary, done, streak, freeze, pause, missed, warning, info, heat-0…4.
+ *     — use the tokens: primary, done, streak, change, freeze, pause, missed, warning, info, heat-0…4, habit-*.
  *     Habit colors come from lib/habit-colors.ts (a .ts file, not checked).
  *  2. UI code: no backdrop-blur (glassmorphism) and no all-caps labels (`uppercase`).
  *  3. Dictionaries: no exclamation marks, no emoji, no stock AI-copy words.

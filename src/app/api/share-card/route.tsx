@@ -10,16 +10,16 @@ import { dayLevel, emojiGrid, SHARE_PERIODS, summarize, type SharePeriod, type S
 
 const SIZE = 1080
 const COLORS: Record<string, string> = {
-  emerald: "#10b981",
-  sky: "#0ea5e9",
-  violet: "#8b5cf6",
-  rose: "#f43f5e",
-  amber: "#f59e0b",
-  slate: "#64748b",
+  emerald: "#7ebc87",
+  sky: "#7bb3d4",
+  violet: "#c09bcc",
+  rose: "#e88e8b",
+  amber: "#d69f58",
+  slate: "#aeaaa2",
 }
-const EMPTY = "#27272a"
-const FUTURE = "#18181b"
-const LEVEL = [EMPTY, "#065f46", "#10b981"]
+const EMPTY = "#23211d"
+const FUTURE = "#1a1815"
+const LEVEL = [EMPTY, "#28422c", "#7fc489"]
 
 function headings(period: SharePeriod, s: ShareSummary, locale: Locale) {
   const t = getDictionary(locale).share
@@ -58,9 +58,9 @@ export async function GET(request: NextRequest) {
   }
 
   const stat = (value: string | number, label: string) => (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "28px 32px", borderRadius: 28, background: "#18181b" }}>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "28px 32px", borderRadius: 28, background: "#1a1815" }}>
       <div style={{ fontFamily: OG_HEADING, fontSize: 64, fontWeight: 700, lineHeight: 1 }}>{String(value)}</div>
-      <div style={{ marginTop: 12, fontSize: 26, color: "#a1a1aa" }}>{label}</div>
+      <div style={{ marginTop: 12, fontSize: 26, color: "#a8a49c" }}>{label}</div>
     </div>
   )
 
@@ -73,8 +73,8 @@ export async function GET(request: NextRequest) {
           display: "flex",
           flexDirection: "column",
           padding: 72,
-          background: "linear-gradient(160deg, #0b1f18 0%, #09090b 45%)",
-          color: "#fafafa",
+          background: "#110f0c",
+          color: "#f2f0ec",
           fontFamily: OG_TEXT,
         }}
       >
@@ -84,12 +84,12 @@ export async function GET(request: NextRequest) {
             <img src={LOGO} width={60} height={60} alt="" />
             <div style={{ fontFamily: OG_HEADING, fontSize: 38, fontWeight: 700 }}>streakly</div>
           </div>
-          <div style={{ fontSize: 30, color: "#a1a1aa" }}>{name}</div>
+          <div style={{ fontSize: 30, color: "#a8a49c" }}>{name}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 56 }}>
           <div style={{ fontFamily: OG_HEADING, fontSize: 72, fontWeight: 700, lineHeight: 1.05 }}>{title}</div>
-          {subtitle && <div style={{ marginTop: 14, fontSize: 32, color: "#a1a1aa" }}>{subtitle}</div>}
+          {subtitle && <div style={{ marginTop: 14, fontSize: 32, color: "#a8a49c" }}>{subtitle}</div>}
         </div>
 
         <div style={{ display: "flex", gap: 20, marginTop: 44 }}>
@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
 
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", marginTop: 36 }}>
           {s.checkins === 0 ? (
-            <div style={{ fontSize: 34, color: "#71717a" }}>{t.share.empty}</div>
+            <div style={{ fontSize: 34, color: "#7d7a74" }}>{t.share.empty}</div>
           ) : period === "week" ? (
             <WeekGrid habits={habits} s={s} today={today} locale={locale} />
           ) : period === "month" ? (
@@ -110,7 +110,7 @@ export async function GET(request: NextRequest) {
           )}
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#71717a" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#7d7a74" }}>
           <div style={{ display: "flex" }}>
             {period === "year" && s.topHabit ? t.share.topHabit(s.topHabit.name, s.topHabit.checkins) : t.share.longestRun(s.longestRun)}
           </div>
@@ -142,14 +142,14 @@ function WeekGrid({
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", gap: 12, marginLeft: 280 }}>
         {days.map((d) => (
-          <div key={d} style={{ width: 72, display: "flex", justifyContent: "center", fontSize: 22, color: "#71717a", textTransform: "uppercase" }}>
+          <div key={d} style={{ width: 72, display: "flex", justifyContent: "center", fontSize: 22, color: "#7d7a74", textTransform: "uppercase" }}>
             {weekday(d)}
           </div>
         ))}
       </div>
       {rows.map((h) => (
         <div key={h.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 268, fontSize: 28, color: "#d4d4d8", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+          <div style={{ width: 268, fontSize: 28, color: "#d3d1cd", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
             {h.name}
           </div>
           {days.map((d) => (
@@ -191,7 +191,7 @@ function MonthGrid({ s, today }: { s: ShareSummary; today: ISODate }) {
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 20,
-                  color: "#a1a1aa",
+                  color: "#a8a49c",
                   background: outside ? "transparent" : d > today ? FUTURE : LEVEL[dayLevel(s.perDay.get(d) ?? 0, s.habits)],
                 }}
               >

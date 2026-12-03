@@ -31,12 +31,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#110f0c",
+          color: "#f2f0ec",
           fontFamily: OG_TEXT,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, color: "#a1a1aa" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, color: "#a8a49c" }}>
           <img src={LOGO} width={52} height={52} alt="" />
           Streakly
         </div>
@@ -46,11 +46,11 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             {days.map((d, i) => (
-              <div key={i} style={{ width: 40, height: 40, borderRadius: 10, background: d ? "#10b981" : "#27272a" }} />
+              <div key={i} style={{ width: 40, height: 40, borderRadius: 10, background: d ? "#7fc489" : "#23211d" }} />
             ))}
           </div>
         </div>
-        <div style={{ fontSize: 30, color: "#a1a1aa" }}>{t.landing.badge}</div>
+        <div style={{ fontSize: 30, color: "#a8a49c" }}>{t.landing.badge}</div>
       </div>
     ),
     { ...size, fonts: await ogFonts() }

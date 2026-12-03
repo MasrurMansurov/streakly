@@ -13,7 +13,7 @@ const X_LABELS = 5 // about this many labels on the x axis
  * labels; the hovered bar shows its value. For screen readers the whole
  * chart is one image with every value in its label (no 30 tab stops).
  */
-export function ActivityChart({ data, max, color = "#10b981", label = "Completed" }: { data: Point[]; max: number; color?: string; label?: string }) {
+export function ActivityChart({ data, max, color = "var(--done)", label = "Completed" }: { data: Point[]; max: number; color?: string; label?: string }) {
   const [active, setActive] = useState<number | null>(null)
   const top = Math.max(1, max)
   const ticks = [top, Math.round(top / 2), 0].filter((v, i, a) => a.indexOf(v) === i)

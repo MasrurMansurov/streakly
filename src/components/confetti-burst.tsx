@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react"
 
-const COLORS = ["#10b981", "#f59e0b", "#f43f5e", "#0ea5e9", "#8b5cf6", "#facc15"]
+const COLORS = ["var(--done)", "var(--change)", "var(--habit-amber)", "var(--habit-sky)", "var(--habit-violet)"]
 
 const subscribe = (cb: () => void) => {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)")

@@ -1,4 +1,4 @@
-# Streakly voice (EN / RU)
+# Daylab voice (EN / RU)
 
 Plain, calm, specific. Like a friend who keeps good notes — not a coach, not an ad.
 

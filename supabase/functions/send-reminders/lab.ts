@@ -5,6 +5,9 @@
 // src/lib/lab-push.test.ts compares them on hundreds of seeds. Change both or neither.
 // Pure: no Deno or network imports, so the app's test runner can load it.
 
+/** The product name in push titles. Equal to BRAND_NAME in src/lib/brand.ts (src/lib/brand.test.ts checks). */
+export const BRAND_NAME = "Daylab"
+
 export type Condition = "A" | "B"
 export type ProtocolDates = { slug: string; start: string; end: string; blockDays: number }
 

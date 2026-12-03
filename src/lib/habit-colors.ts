@@ -1,14 +1,17 @@
 /**
- * Habit color palette. Class names are written out in full so Tailwind can
- * detect them at build time (no string concatenation).
+ * Habit color palette. The keys are stored in the database (habits.color) and
+ * never change; the shades are Daylab tokens (globals.css, --habit-*): muted,
+ * one lightness, dot ≥ 3.8:1 and ink text ≥ 6.5:1 in both themes.
+ * Class names are written out in full so Tailwind can detect them at build time.
+ * `hex` is the light-theme dot, for places that can't read CSS variables (OG cards, canvas).
  */
 export const HABIT_COLORS = {
-  emerald: { hex: "#10b981", dot: "bg-emerald-500", soft: "bg-emerald-500/15", ring: "ring-emerald-500", text: "text-emerald-700 dark:text-emerald-400" },
-  sky: { hex: "#0ea5e9", dot: "bg-sky-500", soft: "bg-sky-500/15", ring: "ring-sky-500", text: "text-sky-700 dark:text-sky-400" },
-  violet: { hex: "#8b5cf6", dot: "bg-violet-500", soft: "bg-violet-500/15", ring: "ring-violet-500", text: "text-violet-700 dark:text-violet-400" },
-  rose: { hex: "#f43f5e", dot: "bg-rose-500", soft: "bg-rose-500/15", ring: "ring-rose-500", text: "text-rose-700 dark:text-rose-400" },
-  amber: { hex: "#f59e0b", dot: "bg-amber-500", soft: "bg-amber-500/15", ring: "ring-amber-500", text: "text-amber-700 dark:text-amber-400" },
-  slate: { hex: "#64748b", dot: "bg-slate-500", soft: "bg-slate-500/15", ring: "ring-slate-500", text: "text-slate-600 dark:text-slate-300" },
+  emerald: { hex: "#54915d", dot: "bg-habit-emerald", soft: "bg-habit-emerald/15", ring: "ring-habit-emerald", text: "text-habit-emerald-ink" },
+  sky: { hex: "#5188a7", dot: "bg-habit-sky", soft: "bg-habit-sky/15", ring: "ring-habit-sky", text: "text-habit-sky-ink" },
+  violet: { hex: "#94719f", dot: "bg-habit-violet", soft: "bg-habit-violet/15", ring: "ring-habit-violet", text: "text-habit-violet-ink" },
+  rose: { hex: "#b96462", dot: "bg-habit-rose", soft: "bg-habit-rose/15", ring: "ring-habit-rose", text: "text-habit-rose-ink" },
+  amber: { hex: "#a8742a", dot: "bg-habit-amber", soft: "bg-habit-amber/15", ring: "ring-habit-amber", text: "text-habit-amber-ink" },
+  slate: { hex: "#838078", dot: "bg-habit-slate", soft: "bg-habit-slate/15", ring: "ring-habit-slate", text: "text-habit-slate-ink" },
 } as const
 
 export type HabitColor = keyof typeof HABIT_COLORS
