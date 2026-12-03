@@ -319,6 +319,8 @@ export const en = {
     sections: { profile: "Profile", look: "Appearance", notifications: "Notifications", day: "Day & pauses", data: "Your data" },
     title: "Settings",
     subtitle: "Your profile, notifications and data.",
+    character: "The little cell",
+    characterHint: "It keeps you company on an empty Today, a finished day and in experiments. It never reacts to a missed day. Saved on this device.",
     photo: "Photo",
     photoSub: "Shown in the header and on your public page.",
     upload: "Upload photo",
@@ -1301,6 +1303,11 @@ export const en = {
     title: "Page not found",
     text: "This page doesn't exist or the profile is private.",
     backHome: "Back home",
+  },
+  errorPage: {
+    title: "This page didn't load",
+    text: "Something went wrong on our side. Your check-ins are safe. Try again in a moment.",
+    retry: "Try again",
   },
   heatmap: {
     weekdays: ["Mon", "", "Wed", "", "Fri", "", ""],

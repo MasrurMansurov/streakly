@@ -38,7 +38,7 @@ export function LabLine({ line }: { line: Line }) {
       <Link href={href} className="group flex items-center gap-3">
         <span
           aria-hidden
-          className={cn("size-3.5 shrink-0 rounded-[3px]", line.tonight === "A" ? "bg-heat-2" : "cell-hatch bg-done-soft text-done")}
+          className={cn("size-3.5 shrink-0 rounded-[3px]", line.tonight === "A" ? "bg-muted-foreground/45" : "cell-hatch bg-change/15 text-change")}
         />
         <span className="min-w-0 flex-1">
           <span className="text-muted-foreground tabular-nums">{l.night(line.night, line.total)} · </span>

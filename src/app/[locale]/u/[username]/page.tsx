@@ -179,7 +179,7 @@ async function PublicProfile({ params }: Props) {
                   </div>
                 </div>
                 <span className={cn("inline-flex shrink-0 items-center gap-1 text-sm font-medium", streaks[i].current > 0 && color.text)}>
-                  <StreakGlyph className="size-4" /> {t.habit.streak(streaks[i].current, streaks[i].unit)}
+                  <StreakGlyph empty={streaks[i].current === 0} className="size-4" /> {t.habit.streak(streaks[i].current, streaks[i].unit)}
                 </span>
               </Card>
             )

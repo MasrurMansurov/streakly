@@ -396,10 +396,26 @@ body:has([data-tabbar]) {
 }
 
 /*
- * Streakly Lab: a "phone outside the bedroom" night is told apart from an
+ * Lab: a "change" night is told apart from an
  * ordinary one by texture, not by a second color — diagonal hatching in the
  * cell's own color (currentColor), so it reads in both themes and without color.
  */
 @utility cell-hatch {
   background-image: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px);
+}
+
+/*
+ * The companion (components/day-character.tsx) can be switched off in Settings:
+ * an inline script in the root layout sets html[data-character="off"] before
+ * the first paint, so it never flashes in. Where it stands in for an icon, a
+ * quiet fallback shows instead.
+ */
+.day-character-fallback {
+  display: none;
+}
+:root[data-character="off"] .day-character:not(.day-character-preview) {
+  display: none;
+}
+:root[data-character="off"] .day-character-fallback {
+  display: inline-block;
 }

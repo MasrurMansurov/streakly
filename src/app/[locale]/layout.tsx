@@ -72,6 +72,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       className={`${onest.variable} ${martian.variable} ${unbounded.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+        {/* the companion switched off on this device (Settings): hide it before the first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("streakly:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
+          }}
+        />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}
         <a
           href="#main"

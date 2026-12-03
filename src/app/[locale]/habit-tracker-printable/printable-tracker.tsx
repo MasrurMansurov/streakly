@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { PrinterIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -133,7 +134,7 @@ export function PrintableTracker({ initialMonth }: { initialMonth: string }) {
           </table>
           <div className="mt-2 flex justify-between text-[10px] text-zinc-400">
             <span>{t.printable.weekendNote}</span>
-            <span>streakly · free habit tracker</span>
+            <span>{BRAND_SLUG} · free habit tracker</span>
           </div>
         </div>
       </div>

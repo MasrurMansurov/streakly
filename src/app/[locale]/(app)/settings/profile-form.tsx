@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CopyIcon, ExternalLinkIcon } from "lucide-react"
 import { useTransition } from "react"
@@ -63,7 +64,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           <div className="grid gap-2">
             <Label htmlFor="username">{t.settings.username}</Label>
             <div className="flex items-center rounded-lg border focus-within:ring-3 focus-within:ring-ring/50">
-              <span className="pl-2.5 text-sm text-muted-foreground">streakly/u/</span>
+              <span className="pl-2.5 text-sm text-muted-foreground">{BRAND_SLUG}/u/</span>
               <Input
                 id="username"
                 className="border-0 pl-0.5 focus-visible:ring-0"
