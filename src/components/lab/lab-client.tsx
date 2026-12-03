@@ -3,7 +3,7 @@
 import { useEffect, useOptimistic, useTransition } from "react"
 import { toast } from "sonner"
 
-import { joinExperiment, leaveExperiment, markNight, revealedExperiment } from "@/app/actions/lab"
+import { decideExperiment, joinExperiment, leaveExperiment, markNight, revealedExperiment } from "@/app/actions/lab"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
@@ -101,4 +101,32 @@ export function RevealSeen({ slug }: { slug: string }) {
     void revealedExperiment(slug)
   }, [slug])
   return null
+}
+
+/** After the reveal: keep it, drop it, or run it again (rolling protocols only). */
+export function DecisionButtons({ slug, canRepeat }: { slug: string; canRepeat: boolean }) {
+  const { t } = useI18n()
+  const [pending, start] = useTransition()
+  const choices = canRepeat ? (["keep", "drop", "repeat"] as const) : (["keep", "drop"] as const)
+  return (
+    <div className="flex flex-wrap gap-2">
+      {choices.map((choice) => (
+        <Button
+          key={choice}
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res = await decideExperiment(slug, choice)
+              if (res.ok) toast.success(res.message ?? t.lab.decided[choice])
+              else toast.error(res.error)
+            })
+          }
+        >
+          {t.lab.decide[choice]}
+        </Button>
+      ))}
+    </div>
+  )
 }

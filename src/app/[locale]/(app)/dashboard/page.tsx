@@ -6,7 +6,6 @@ import { Suspense } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { evaluateAchievements } from "@/lib/achievements"
 import { getChallenges, getDashboardData, getLabLine, getOpenChallengeLine, getPacts, getRecentCheers } from "@/lib/data"
-import { PHONE_NIGHT } from "@/lib/lab"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 
 import { DashboardView } from "./dashboard-view"
@@ -31,7 +30,7 @@ async function Dashboard() {
     getChallenges(),
     getRecentCheers(),
     getOpenChallengeLine(OPEN_CHALLENGE),
-    getLabLine(PHONE_NIGHT.slug),
+    getLabLine(),
   ])
   return (
     <DashboardView

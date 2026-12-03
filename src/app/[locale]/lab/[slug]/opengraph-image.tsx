@@ -2,11 +2,13 @@ import { ImageResponse } from "next/og"
 import { connection } from "next/server"
 
 import { getDictionary, isLocale } from "@/i18n"
+import { anyProtocol, PHONE_NIGHT } from "@/lib/lab"
+import { labCopy } from "@/lib/lab-copy"
 import { CellStrip } from "@/lib/og/cells"
 import { OG_HEADING, OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 
-export const alt = "Phone out of the bedroom: more energy in the morning? A month-long experiment in Streakly"
+export const alt = "A Streakly Lab experiment: a question about yourself, tested on randomly chosen nights"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -14,10 +16,11 @@ export const contentType = "image/png"
 const NIGHTS = "AABBAABBBBAAAABBAABBBBAABBAABBA".split("").map((c) => (c === "A" ? ("done" as const) : ("hatched" as const)))
 
 /** The link preview of a Lab experiment. */
-export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params
+export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params
   await connection() // rendered on request (the fonts are read from disk), cached by the CDN
   const t = getDictionary(isLocale(locale) ? locale : "en")
+  const c = labCopy(t, anyProtocol(slug) ?? PHONE_NIGHT)
   return new ImageResponse(
     (
       <div
@@ -38,9 +41,9 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           Streakly
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
-          <div style={{ fontFamily: OG_HEADING, fontSize: 58, lineHeight: 1.12, letterSpacing: -1 }}>{t.lab.title}</div>
+          <div style={{ fontFamily: OG_HEADING, fontSize: 58, lineHeight: 1.12, letterSpacing: -1 }}>{c.title}</div>
           <CellStrip cells={NIGHTS} />
-          <div style={{ fontSize: 32, color: "#a1a1aa" }}>{t.lab.dates}</div>
+          <div style={{ fontSize: 32, color: "#a1a1aa" }}>{c.dates}</div>
         </div>
       </div>
     ),

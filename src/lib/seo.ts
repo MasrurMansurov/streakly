@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { GUIDE_SLUGS } from "@/content/habit-guides"
 import { locales, type Locale } from "@/i18n"
 
-import { PHONE_NIGHT } from "./lab"
+import { ALL_PROTOCOLS } from "./lab"
 import { OPEN_CHALLENGE } from "./open-challenge"
 
 /** Absolute site origin (production: NEXT_PUBLIC_SITE_URL). Moving to a custom domain = changing this one value. */
@@ -28,7 +28,8 @@ export const INDEXABLE_PATHS = [
   ...Object.values(GUIDE_SLUGS).map((slug) => `/templates/${slug}`),
   "/leaderboard",
   `/c/${OPEN_CHALLENGE}`,
-  `/lab/${PHONE_NIGHT.slug}`,
+  "/lab",
+  ...ALL_PROTOCOLS.map((p) => `/lab/${p.slug}`),
   "/privacy",
   "/terms",
 ]

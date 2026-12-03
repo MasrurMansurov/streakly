@@ -23,7 +23,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import postgres from "npm:postgres@3.4.5"
 import webpush from "npm:web-push@3.6.7"
 
-import { tonight } from "./lab.ts"
+import { LAB_TONIGHT_B, tonight } from "./lab.ts"
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 })
 const SITE_URL = "https://streakly-pied-six.vercel.app"
@@ -190,11 +190,13 @@ const TEXT = {
     fresh: (name: string) => `A good day to bring back “${name}”. A small version is enough today.`,
     labTitle: (n: number, total: number) => `Night ${n} of ${total}`,
     labB: "Tonight your phone sleeps outside the bedroom.",
-    labA: "Tonight is an ordinary night: phone as usual.",
+    labA: "Tonight is an ordinary night: as usual.",
     labRate: "Rate today's energy too: it's the result of last night.",
+    labRateMood: "Rate today's mood too: it's the result of last night.",
     labAlso: (n: number) => `${n} ${n === 1 ? "habit" : "habits"} left today.`,
     labLastTitle: "The last morning of the experiment",
     labLast: "Rate today's energy: it's the result of the last night. Then your result opens.",
+    labLastMood: "Rate today's mood: it's the result of the last night. Then your result opens.",
   },
   ru: {
     title: "Не прерывайте серию",
@@ -222,12 +224,14 @@ const TEXT = {
     fresh: (name: string) => `Хороший день, чтобы вернуть «${name}». Сегодня хватит и маленькой версии.`,
     labTitle: (n: number, total: number) => `Ночь ${n} из ${total}`,
     labB: "Сегодня телефон ночует вне спальни.",
-    labA: "Сегодня обычная ночь: телефон как всегда.",
+    labA: "Сегодня обычная ночь: всё как всегда.",
     labRate: "И оцените энергию за сегодня — это результат прошлой ночи.",
+    labRateMood: "И оцените настроение за сегодня — это результат прошлой ночи.",
     labAlso: (n: number) =>
       `На сегодня ${ruPlural(n, "осталась", "осталось", "осталось")} ${n} ${ruPlural(n, "привычка", "привычки", "привычек")}.`,
     labLastTitle: "Последнее утро опыта",
     labLast: "Оцените энергию за сегодня — это результат последней ночи. После этого откроется ваш результат.",
+    labLastMood: "Оцените настроение за сегодня — это результат последней ночи. После этого откроется ваш результат.",
   },
 } satisfies Record<Locale, unknown>
 
@@ -281,7 +285,9 @@ function message(
   }
 }
 
-type LabNight = { kind: "night"; night: number; total: number; condition: "A" | "B"; rateMorning: boolean } | { kind: "lastMorning" }
+type LabNight =
+  | { kind: "night"; slug: string; outcome: string; night: number; total: number; condition: "A" | "B"; rateMorning: boolean }
+  | { kind: "lastMorning"; outcome: string }
 
 /**
  * The person's experiment tonight, if any: inside the season → the night and its
@@ -303,11 +309,11 @@ async function labTonight(userId: string, localDate: string): Promise<LabNight |
   const unrated = rating?.value == null
   const p = { slug: e.slug, start: e.start, end: e.end, blockDays: e.block_days }
   const t = tonight(p, e.seed, e.joined_on, localDate)
-  if (!t) return localDate > e.end && unrated ? { kind: "lastMorning" } : null
+  if (!t) return localDate > e.end && unrated ? { kind: "lastMorning", outcome: e.outcome } : null
   // last night was part of my season → today's rating is its result
   const yesterday = new Date(Date.parse(`${localDate}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
   const lastNightMine = e.outcome_lag === 1 && yesterday >= e.start && yesterday >= e.joined_on
-  return { kind: "night", night: t.night, total: t.total, condition: t.condition, rateMorning: lastNightMine && unrated }
+  return { kind: "night", slug: e.slug, outcome: e.outcome, night: t.night, total: t.total, condition: t.condition, rateMorning: lastNightMine && unrated }
 }
 
 /** The evening push of a Lab participant: the experiment first, the habits after. */
@@ -318,8 +324,8 @@ function labMessage(lab: LabNight, habits: Parameters<typeof message>[0], locale
   const title = lab.kind === "night" ? t.labTitle(lab.night, lab.total) : t.labLastTitle
   const body =
     lab.kind === "night"
-      ? `${lab.condition === "B" ? t.labB : t.labA}${lab.rateMorning ? ` ${t.labRate}` : ""}${also}`
-      : `${t.labLast}${also}`
+      ? `${lab.condition === "B" ? (LAB_TONIGHT_B[locale][lab.slug] ?? t.labB) : t.labA}${lab.rateMorning ? ` ${lab.outcome === "mood" ? t.labRateMood : t.labRate}` : ""}${also}`
+      : `${lab.outcome === "mood" ? t.labLastMood : t.labLast}${also}`
   return {
     title,
     body,

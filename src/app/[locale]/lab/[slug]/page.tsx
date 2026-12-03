@@ -1,18 +1,19 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
+import { Suspense, type CSSProperties } from "react"
 
-import { JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
+import { DecisionButtons, JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { intlLocale, type Locale } from "@/i18n"
+import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
-import { getLab, type LabView } from "@/lib/data"
+import { getLab, type LabMe, type LabView } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
-import { analyze, assignment, conditionOn, LAB_PROTOCOLS, labProtocol, pairs, revealOpen, type LabProtocol, type Season } from "@/lib/lab"
+import { ALL_PROTOCOLS, analyze, anyProtocol, assignment, conditionOn, isRolling, pairs, PHONE_NIGHT, revealOpen, type AnyProtocol, type Season } from "@/lib/lab"
+import { labCopy, type LabCopy } from "@/lib/lab-copy"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
 import { typo } from "@/lib/typography"
@@ -23,16 +24,18 @@ type T = Awaited<ReturnType<typeof getT>>
 
 /** Known at build time: the page shell is static, the personal part streams in. */
 export function generateStaticParams() {
-  return LAB_PROTOCOLS.map((p) => ({ slug: p.slug }))
+  return ALL_PROTOCOLS.map((p) => ({ slug: p.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale } = await params
-  if (!labProtocol(slug)) return {}
+  const p = anyProtocol(slug)
+  if (!p) return {}
   const { t } = await getT()
+  const c = labCopy(t, p)
   return {
-    title: t.lab.title,
-    description: t.lab.metaDescription,
+    title: c.title,
+    description: c.metaDescription,
     ...indexableMetadata(locale as Locale, `/lab/${slug}`, `/${locale}/lab/${slug}/opengraph-image`),
   }
 }
@@ -40,27 +43,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * A Streakly Lab experiment: the question, how it works, an honest note on what
  * a month can tell you, and — for a participant — tonight, the nights so far
- * and, after the season, the result. The analysis is pre-registered in lib/lab.ts.
+ * and, after the season, the result and a decision. The analysis is
+ * pre-registered in lib/lab.ts; the season is the one stored when you joined.
  */
 export default async function LabPage({ params }: Props) {
   const { slug } = await params
-  const p = labProtocol(slug)
+  const p = anyProtocol(slug)
   if (!p) notFound()
   const { t, locale } = await getT()
   const l = t.lab
+  const c = labCopy(t, p)
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-10 px-4 py-10 sm:py-14">
         <header className="grid gap-3">
-          <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{l.title}</h1>
+          <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
           <p className="text-sm text-muted-foreground tabular-nums">
-            {l.dates}
+            {c.dates}
             <Suspense fallback={null}>
               <Members slug={p.slug} t={t} />
             </Suspense>
           </p>
-          <p className="max-w-prose text-pretty">{typo(locale, l.lead)}</p>
+          <p className="max-w-prose text-pretty">{typo(locale, c.lead)}</p>
         </header>
 
         <section aria-labelledby="how" className="grid gap-3">
@@ -68,7 +73,7 @@ export default async function LabPage({ params }: Props) {
             {l.howTitle}
           </h2>
           <ol className="grid max-w-prose gap-2 text-sm">
-            {l.how.map((step, i) => (
+            {c.how.map((step, i) => (
               <li key={i} className="flex gap-3">
                 <span className="w-4 shrink-0 text-muted-foreground tabular-nums">{i + 1}</span>
                 <span>{typo(locale, step)}</span>
@@ -82,12 +87,12 @@ export default async function LabPage({ params }: Props) {
             {l.nightsTitle}
           </h2>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            {(["A", "B"] as const).map((c) => (
-              <div key={c} className="flex gap-3 rounded-xl border bg-card p-4">
-                <NightCell condition={c} className="mt-0.5 size-5" />
+            {(["A", "B"] as const).map((cond) => (
+              <div key={cond} className="flex gap-3 rounded-xl border bg-card p-4">
+                <NightCell condition={cond} className="mt-0.5 size-5" />
                 <div className="grid content-start gap-0.5">
-                  <dt className="font-medium">{c === "A" ? l.nightA : l.nightB}</dt>
-                  <dd className="text-muted-foreground">{typo(locale, c === "A" ? l.nightAText : l.nightBText)}</dd>
+                  <dt className="font-medium">{cond === "A" ? l.nightA : c.nightB}</dt>
+                  <dd className="text-muted-foreground">{typo(locale, cond === "A" ? l.nightAText : c.nightBText)}</dd>
                 </div>
               </div>
             ))}
@@ -103,14 +108,19 @@ export default async function LabPage({ params }: Props) {
 
         <section aria-label={l.join} className="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
           <Suspense fallback={<Skeleton className="h-24 rounded-lg" />}>
-            <Participation p={p} t={t} locale={locale} />
+            <Participation p={p} c={c} t={t} locale={locale} />
           </Suspense>
         </section>
 
-        <p className="text-sm">
-          <Link href={`/c/${OPEN_CHALLENGE}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            {l.alsoChallenge}
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <Link href="/lab" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            {l.seeAll}
           </Link>
+          {!isRolling(p) && (
+            <Link href={`/c/${OPEN_CHALLENGE}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              {l.alsoChallenge}
+            </Link>
+          )}
         </p>
       </main>
       <SiteFooter />
@@ -123,7 +133,7 @@ async function Members({ slug, t }: { slug: string; t: T["t"] }) {
   return <> · {t.lab.members(view?.members ?? 0)}</>
 }
 
-/** "As usual" is a plain cell, "phone outside" the same cell hatched — texture, not a second color. */
+/** "As usual" is a plain cell, the change is the same cell hatched — texture, not a second color. */
 function NightCell({ condition, className, faint }: { condition: "A" | "B"; className?: string; faint?: boolean }) {
   return (
     <span
@@ -138,7 +148,7 @@ function NightCell({ condition, className, faint }: { condition: "A" | "B"; clas
   )
 }
 
-async function Participation({ p, t, locale }: { p: LabProtocol; t: T["t"]; locale: Locale }) {
+async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const view = await getLab(p.slug)
   if (!view) notFound()
@@ -169,20 +179,44 @@ async function Participation({ p, t, locale }: { p: LabProtocol; t: T["t"]; loca
       </div>
     )
   }
-  if (!viewer.me) {
-    if (today > p.joinUntil) return <p className="text-sm text-muted-foreground">{l.closed}</p>
+  // my latest run of this protocol, while it runs or until I've decided what to do with it
+  if (viewer.me && !(viewer.me.decision && viewer.me.decision !== "repeat" && isRolling(p))) {
+    return <MySeason protocol={p} c={c} p={viewer.me.season} view={view} me={viewer.me} t={t} locale={locale} />
+  }
+  if (viewer.other) {
+    const other = anyProtocol(viewer.other.slug)
+    const until = formatDay(locale, viewer.other.until, { day: "numeric", month: "long" })
     return (
-      <div className="grid gap-3">
-        <p className="text-sm text-muted-foreground">{typo(locale, l.consent)}</p>
-        <JoinExperimentButton slug={p.slug} />
-      </div>
+      <p className="text-sm">
+        {typo(locale, l.otherActive(other ? labCopy(t, other).title : viewer.other.slug, until))}{" "}
+        <Link href={`/lab/${viewer.other.slug}`} className="underline underline-offset-4">
+          {other ? labCopy(t, other).short : viewer.other.slug}
+        </Link>
+      </p>
     )
   }
-  // my own season, as stored when I joined (the analysis is computed on it)
-  return <MySeason p={viewer.me.season} view={view} me={viewer.me} t={t} locale={locale} />
+  if (!isRolling(p) && today > p.joinUntil) return <p className="text-sm text-muted-foreground">{l.closed}</p>
+  // a season started now would run into the January pilot (one at a time): say so before joining
+  const blocksPilot =
+    isRolling(p) && today <= PHONE_NIGHT.joinUntil && addDays(today, p.seasonDays - 1 + p.outcomeLag) >= PHONE_NIGHT.start
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">{typo(locale, l.consent)}</p>
+      {isRolling(p) && <p className="text-sm">{typo(locale, c.startsOn)}</p>}
+      {blocksPilot && (
+        <p className="text-sm">
+          {typo(locale, l.overlapsPilot)}{" "}
+          <Link href={`/lab/${PHONE_NIGHT.slug}`} className="underline underline-offset-4">
+            {labCopy(t, PHONE_NIGHT).short}
+          </Link>
+        </p>
+      )}
+      <JoinExperimentButton slug={p.slug} />
+    </div>
+  )
 }
 
-function MySeason({ p, view, me, t, locale }: { p: Season; view: LabView; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; t: T["t"]; locale: Locale }) {
+function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtocol; c: LabCopy; p: Season; view: LabView; me: LabMe; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const { today } = view
   const tonight = conditionOn(p, me.seed, me.joinedOn, today)
@@ -198,10 +232,10 @@ function MySeason({ p, view, me, t, locale }: { p: Season; view: LabView; me: No
     <div className="grid gap-4">
       <div className="grid gap-1">
         <p className="font-medium">
-          {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${l.tonight[tonight.condition]}` : l.seasonOver}
+          {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${c.tonight[tonight.condition]}` : l.seasonOver}
         </p>
-        {today < p.start && <p className="text-sm text-muted-foreground">{typo(locale, l.startsOn)}</p>}
-        {!open && today >= p.start && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
+        {today < p.start && <p className="text-sm text-muted-foreground">{typo(locale, c.startsOn)}</p>}
+        {!open && elapsed > 0 && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
       </div>
 
       {!me.remindersOn && !open && (
@@ -217,27 +251,37 @@ function MySeason({ p, view, me, t, locale }: { p: Season; view: LabView; me: No
         <NightTap slug={p.slug} night={addDays(today, -1)} value={me.followed.get(addDays(today, -1)) ?? null} />
       )}
 
-      {today >= p.start && <Strip p={p} me={me} today={today} t={t} />}
+      {today >= p.start && <Strip p={p} me={me} today={today} c={c} t={t} />}
 
-      {open ? <Result p={p} me={me} data={data} t={t} locale={locale} /> : today >= p.start && <p className="text-xs text-muted-foreground">{l.sealedUntil}</p>}
+      {open ? (
+        <Result protocol={protocol} c={c} p={p} me={me} data={data} t={t} locale={locale} />
+      ) : (
+        today >= p.start && <p className="text-xs text-muted-foreground">{c.sealedUntil}</p>
+      )}
 
       {!open && <LeaveExperimentButton slug={p.slug} />}
     </div>
   )
 }
 
-/** The nights so far: plain = as usual, hatched = phone outside; faint until the morning is rated. Future nights aren't shown. */
-function Strip({ p, me, today, t }: { p: Season; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; today: ISODate; t: T["t"] }) {
+/** The nights so far: plain = as usual, hatched = the change; faint until the morning is rated. Future nights aren't shown. */
+function Strip({ p, me, today, c, t }: { p: Season; me: LabMe; today: ISODate; c: LabCopy; t: T["t"] }) {
   const l = t.lab
-  const conditions = assignment(p, me.seed)
-  const nights = conditions
+  const total = diffDays(p.start, p.end) + 1
+  const nights = assignment(p, me.seed)
     .map((condition, i) => ({ day: addDays(p.start, i), condition }))
     .filter((n) => n.day >= me.joinedOn && n.day < today)
   if (nights.length === 0) return null
+  // two rows on a phone, one row from sm up — as many columns as the season has nights
+  const cols = { "--cols": total, "--cols-sm": Math.ceil(total / 2) } as CSSProperties
   return (
     <figure className="grid gap-2">
       <figcaption className="text-sm">{l.yourNights}</figcaption>
-      <div aria-hidden className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(31,minmax(0,1fr))]">
+      <div
+        aria-hidden
+        style={cols}
+        className="grid grid-cols-[repeat(var(--cols-sm),minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+      >
         {nights.map((n) => (
           <NightCell
             key={n.day}
@@ -252,7 +296,7 @@ function Strip({ p, me, today, t }: { p: Season; me: NonNullable<NonNullable<Lab
           <NightCell condition="A" className="size-3" /> {l.legendA}
         </span>
         <span className="flex items-center gap-1.5">
-          <NightCell condition="B" className="size-3" /> {l.legendB}
+          <NightCell condition="B" className="size-3" /> {c.legendB}
         </span>
         <span className="flex items-center gap-1.5">
           <NightCell condition="A" faint className="size-3" /> {l.legendUnrated}
@@ -262,18 +306,17 @@ function Strip({ p, me, today, t }: { p: Season; me: NonNullable<NonNullable<Lab
   )
 }
 
-function Result({ p, me, data, t, locale }: { p: Season; me: NonNullable<NonNullable<LabView["viewer"]>["me"]>; data: ReturnType<typeof pairs>; t: T["t"]; locale: Locale }) {
+function Result({ protocol, c, p, me, data, t, locale }: { protocol: AnyProtocol; c: LabCopy; p: Season; me: LabMe; data: ReturnType<typeof pairs>; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const r = analyze(p, me.seed, data)
   const one = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const signedFormat = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })
   // a real minus sign, not a hyphen
   const signed = { format: (x: number) => signedFormat.format(x).replace("-", "−") }
-  // "did it happen?" counts only on phone-outside nights of my season
+  // "did it happen?" counts only on the change's nights of my season
   const myB = assignment(p, me.seed)
-    .map((c, i) => ({ c, day: addDays(p.start, i) }))
-    .filter((n) => n.c === "B" && n.day >= me.joinedOn)
-  const bNights = myB.length
+    .map((cond, i) => ({ cond, day: addDays(p.start, i) }))
+    .filter((n) => n.cond === "B" && n.day >= me.joinedOn)
   const done = myB.filter((n) => me.followed.get(n.day) === true).length
   return (
     <section aria-labelledby="result" className="grid gap-2 border-t pt-4">
@@ -282,14 +325,14 @@ function Result({ p, me, data, t, locale }: { p: Season; me: NonNullable<NonNull
         {l.resultTitle}
       </h2>
       {r.level === "notEnough" ? (
-        <p className="text-sm">{typo(locale, l.result.notEnough(r.nA, r.nB))}</p>
+        <p className="text-sm">{typo(locale, c.result.notEnough(r.nA, r.nB))}</p>
       ) : (
         <>
           <p className="text-sm">
             {typo(
               locale,
               r.level === "clear"
-                ? l.result.clear(one.format(r.meanB), one.format(r.meanA), r.diff > 0)
+                ? c.result.clear(one.format(r.meanB), one.format(r.meanA), r.diff > 0)
                 : r.level === "same"
                   ? l.result.same
                   : r.level === "unclear"
@@ -300,8 +343,15 @@ function Result({ p, me, data, t, locale }: { p: Season; me: NonNullable<NonNull
           <p className="text-sm text-muted-foreground tabular-nums">{l.range(signed.format(r.interval[0]), signed.format(r.interval[1]))}</p>
         </>
       )}
-      <p className="text-sm text-muted-foreground">{l.adherence(done, bNights)}</p>
-      <p className="text-sm">{l.next}</p>
+      <p className="text-sm text-muted-foreground">{c.adherence(done, myB.length)}</p>
+      {me.decision ? (
+        <p className="text-sm">{l.decided[me.decision]}</p>
+      ) : (
+        <div className="grid gap-2 pt-1">
+          <p className="text-sm font-medium">{l.decisionTitle}</p>
+          <DecisionButtons slug={p.slug} canRepeat={isRolling(protocol)} />
+        </div>
+      )}
     </section>
   )
 }

@@ -291,19 +291,24 @@ export type LabLine =
   | { kind: "result"; slug: string }
 
 export function labLine(
-  protocol: LabProtocol,
+  protocol: AnyProtocol,
   today: ISODate,
   me: null | {
     seed: string
     joinedOn: ISODate
-    /** my season (the row's snapshot); the protocol's dates when absent */
+    /** my season (the row's snapshot); the protocol's dates when absent (fixed protocols only) */
     season?: Season
     followed: ReadonlyMap<ISODate, boolean>
     ratings: ReadonlyMap<ISODate, { mood: number | null; energy: number | null }>
   }
 ): LabLine | null {
-  if (!me) return today <= protocol.joinUntil && diffDays(today, protocol.start) <= 31 ? { kind: "invite", slug: protocol.slug } : null
-  const p = me.season ?? protocol
+  if (!me) {
+    // only a fixed season with a join window is announced on Today
+    if (isRolling(protocol)) return null
+    return today <= protocol.joinUntil && diffDays(today, protocol.start) <= 31 ? { kind: "invite", slug: protocol.slug } : null
+  }
+  const p = me.season ?? (isRolling(protocol) ? null : protocol)
+  if (!p) return null
   if (today < p.start) return { kind: "upcoming", slug: p.slug, daysTo: diffDays(today, p.start) }
   if (revealOpen(p, me.ratings, today)) return diffDays(addDays(p.end, p.outcomeLag), today) <= 14 ? { kind: "result", slug: p.slug } : null
   const tonight = conditionOn(p, me.seed, me.joinedOn, today)

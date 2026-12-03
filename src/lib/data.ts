@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { labLine, labProtocol, type LabLine, type Season } from "./lab"
+import { anyProtocol, labLine, PHONE_NIGHT, type LabLine, type Season } from "./lab"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
@@ -791,83 +791,140 @@ export async function getOpenChallengeLine(slug: string): Promise<OpenLine | nul
   return { ...t, joined: true, days: count ?? 0 }
 }
 
+type ExperimentRow = {
+  id: string
+  protocol: string
+  seed: string
+  joined_on: string
+  season_start: string
+  season_end: string
+  outcome: string
+  outcome_lag: number
+  block_days: number
+  decision: string | null
+}
+const EXPERIMENT_COLUMNS = "id, protocol, seed, joined_on, season_start, season_end, outcome, outcome_lag, block_days, decision"
+
+const seasonOf = (e: ExperimentRow): Season => ({
+  slug: e.protocol,
+  start: e.season_start as ISODate,
+  end: e.season_end as ISODate,
+  outcome: e.outcome as Season["outcome"],
+  outcomeLag: e.outcome_lag as Season["outcomeLag"],
+  blockDays: e.block_days,
+})
+
+/** The last day an experiment still holds the person: its last morning (one at a time). */
+const holdsUntil = (e: ExperimentRow) => addDays(e.season_end as ISODate, e.outcome_lag)
+
+export type LabMe = {
+  id: string
+  seed: string
+  joinedOn: ISODate
+  /** my season, as stored on my experiment row when I joined */
+  season: Season
+  /** keep / drop / repeat, once decided */
+  decision: "keep" | "drop" | "repeat" | null
+  /** "did it happen?" per night */
+  followed: Map<ISODate, boolean>
+  /** mood/energy ratings from the season (for the pairing and the reveal) */
+  ratings: Map<ISODate, { mood: number | null; energy: number | null }>
+  /** the evening push carries tonight's condition — only if reminders are on */
+  remindersOn: boolean
+}
+
 export type LabView = {
   today: ISODate
   members: number
   /** null: signed out */
   viewer: null | {
     isGuest: boolean
-    /** my part, if I joined */
-    me: null | {
-      seed: string
-      joinedOn: ISODate
-      /** my season, as stored on my experiment row when I joined */
-      season: Season
-      /** "did it happen?" per night */
-      followed: Map<ISODate, boolean>
-      /** mood/energy ratings from the season (for the pairing and the reveal) */
-      ratings: Map<ISODate, { mood: number | null; energy: number | null }>
-      /** the evening push carries tonight's condition — only if reminders are on */
-      remindersOn: boolean
-    }
+    /** my latest run of this protocol, if any */
+    me: LabMe | null
+    /** another experiment that holds me now (one at a time): its protocol and last morning */
+    other: { slug: string; until: ISODate } | null
   }
 }
 
-/** An experiment page and the Today line: the count for everyone, my part when signed in. */
+async function loadMe(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, e: ExperimentRow): Promise<LabMe> {
+  const [{ data: nights }, { data: moods }, { data: reminders }] = await Promise.all([
+    supabase.from("experiment_nights").select("night, followed").eq("experiment_id", e.id),
+    supabase.from("daily_moods").select("day, mood, energy").eq("user_id", userId).gte("day", e.season_start).lte("day", holdsUntil(e)),
+    supabase.from("reminder_settings").select("enabled").eq("user_id", userId).maybeSingle(),
+  ])
+  return {
+    id: e.id,
+    seed: e.seed,
+    joinedOn: e.joined_on as ISODate,
+    season: seasonOf(e),
+    decision: (e.decision as LabMe["decision"]) ?? null,
+    followed: new Map((nights ?? []).map((n) => [n.night as ISODate, n.followed])),
+    ratings: new Map((moods ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
+    remindersOn: reminders?.enabled === true,
+  }
+}
+
+/** An experiment page: the count for everyone, my latest run of it and anything blocking a new one. */
 export const getLab = cache(async (slug: string): Promise<LabView | null> => {
-  const p = labProtocol(slug)
+  const p = anyProtocol(slug)
   if (!p) return null
   const user = await getCurrentUser() // the session first (it's what makes the page request-time)
   const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
   const { data: members } = await supabase.rpc("protocol_members", { p_slug: p.slug })
   if (!user) return { today, members: members ?? 0, viewer: null }
-  if (user.isGuest) return { today, members: members ?? 0, viewer: { isGuest: true, me: null } }
+  if (user.isGuest) return { today, members: members ?? 0, viewer: { isGuest: true, me: null, other: null } }
 
-  const { data: e } = await supabase
+  const { data: rows } = await supabase
     .from("experiments")
-    .select("id, seed, joined_on, season_start, season_end, outcome, outcome_lag, block_days")
-    .eq("protocol", p.slug)
+    .select(EXPERIMENT_COLUMNS)
     .eq("user_id", user.id)
-    .maybeSingle()
-  if (!e) return { today, members: members ?? 0, viewer: { isGuest: false, me: null } }
-  const [{ data: nights }, { data: moods }, { data: reminders }] = await Promise.all([
-    supabase.from("experiment_nights").select("night, followed").eq("experiment_id", e.id),
-    supabase
-      .from("daily_moods")
-      .select("day, mood, energy")
-      .eq("user_id", user.id)
-      .gte("day", e.season_start)
-      .lte("day", addDays(e.season_end as ISODate, e.outcome_lag)),
-    supabase.from("reminder_settings").select("enabled").eq("user_id", user.id).maybeSingle(),
-  ])
+    .order("season_start", { ascending: false })
+    .limit(20)
+  const mine = (rows ?? []).find((e) => e.protocol === p.slug)
+  const holding = (rows ?? []).find((e) => e.protocol !== p.slug && holdsUntil(e) >= today)
   return {
     today,
     members: members ?? 0,
     viewer: {
       isGuest: false,
-      me: {
-        seed: e.seed,
-        joinedOn: e.joined_on as ISODate,
-        season: {
-          slug: p.slug,
-          start: e.season_start as ISODate,
-          end: e.season_end as ISODate,
-          outcome: e.outcome as Season["outcome"],
-          outcomeLag: e.outcome_lag as Season["outcomeLag"],
-          blockDays: e.block_days,
-        },
-        followed: new Map((nights ?? []).map((n) => [n.night as ISODate, n.followed])),
-        ratings: new Map((moods ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
-        remindersOn: reminders?.enabled === true,
-      },
+      me: mine ? await loadMe(supabase, user.id, mine) : null,
+      other: holding ? { slug: holding.protocol, until: holdsUntil(holding) } : null,
     },
   }
 })
 
-/** The experiment line on Today (plain data for the client). */
-export async function getLabLine(slug: string): Promise<LabLine | null> {
-  const p = labProtocol(slug)
-  const view = await getLab(slug)
-  if (!p || !view?.viewer || view.viewer.isGuest) return null
-  return labLine(p, view.today, view.viewer.me)
+/**
+ * The experiment line on Today (plain data for the client): my current
+ * experiment of any protocol (or its result, for two weeks); without one, the
+ * invitation to the January pilot while it takes people.
+ */
+export async function getLabLine(): Promise<LabLine | null> {
+  const user = await requireUser()
+  if (user.isGuest) return null
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(1)
+  const latest = rows?.[0]
+  const protocol = latest ? anyProtocol(latest.protocol) : null
+  if (latest && protocol) return labLine(protocol, today, await loadMe(supabase, user.id, latest))
+  return labLine(PHONE_NIGHT, today, null)
+}
+
+/** The Lab catalog: which experiment holds me now (one at a time), if any. */
+export async function getLabCatalog(): Promise<{ today: ISODate; current: { slug: string; until: ISODate } | null } | null> {
+  const user = await getCurrentUser()
+  if (!user || user.isGuest) return null
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(1)
+  const latest = rows?.[0]
+  return { today, current: latest && holdsUntil(latest) >= today ? { slug: latest.protocol, until: holdsUntil(latest) } : null }
 }

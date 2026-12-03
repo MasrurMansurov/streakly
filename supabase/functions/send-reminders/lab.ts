@@ -54,3 +54,27 @@ export function tonight(p: ProtocolDates, seed: string, joinedOn: string, day: s
   const night = diffDays(p.start, day)
   return { night: night + 1, total: diffDays(p.start, p.end) + 1, condition: assignment(p, seed)[night] }
 }
+
+/**
+ * The evening line of each protocol's "change" night, in both languages. Every
+ * protocol in src/lib/lab.ts must have one (src/lib/lab-push.test.ts checks).
+ * The "as usual" night has one shared line (in index.ts).
+ */
+export const LAB_TONIGHT_B: Record<"en" | "ru", Record<string, string>> = {
+  en: {
+    "phone-night": "Tonight your phone sleeps outside the bedroom.",
+    "screens-off": "Tonight: no screens in the last hour before bed.",
+    "no-late-caffeine": "Today: no caffeine after 2 pm.",
+    "bed-by-23": "Tonight: in bed by 23:00.",
+    "evening-walk": "Tonight: a 20-minute walk.",
+    "three-lines": "Tonight: three lines about the day before bed.",
+  },
+  ru: {
+    "phone-night": "Сегодня телефон ночует вне спальни.",
+    "screens-off": "Сегодня последний час перед сном — без экранов.",
+    "no-late-caffeine": "Сегодня без кофеина после 14:00.",
+    "bed-by-23": "Сегодня в постели до 23:00.",
+    "evening-walk": "Сегодня 20 минут прогулки вечером.",
+    "three-lines": "Сегодня перед сном — три строки о дне.",
+  },
+}
