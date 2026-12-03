@@ -27,7 +27,7 @@ function List({ id, title, items, locale, muted }: { id: string; title: string; 
 }
 
 /**
- * The exact rules — what Streakly does, with the conditions from the code — and
+ * The exact rules — what Daylab does, with the conditions from the code — and
  * an honest list of what it doesn't. No competitor column, no checkmark grid.
  */
 export function Rules({ locale }: { locale: Locale }) {

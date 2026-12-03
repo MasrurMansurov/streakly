@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Streakly Lab: every question you can test on yourself, one at a time. Each
+ * Lab: every question you can test on yourself, one at a time. Each
  * row is a link to its page, which explains it and lets you join.
  */
 export default async function LabCatalog() {

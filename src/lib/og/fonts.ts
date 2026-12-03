@@ -29,5 +29,7 @@ export async function ogFonts() {
   ]
 }
 
-export const OG_HEADING = "Unbounded, 'Unbounded Cyrillic'"
+/** Headings are Onest, like the app; Unbounded is the wordmark face only (kept loaded for it) */
+export const OG_HEADING = "Onest, 'Onest Cyrillic'"
+export const OG_WORDMARK = "Unbounded, 'Unbounded Cyrillic'"
 export const OG_TEXT = "Onest, 'Onest Cyrillic'"

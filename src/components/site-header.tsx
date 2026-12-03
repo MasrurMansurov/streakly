@@ -47,7 +47,7 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
 
 /**
  * Account holders get the app's sections everywhere. A demo guest gets them only
- * inside the app — on public pages they're a visitor reading about Streakly.
+ * inside the app — on public pages they're a visitor reading about Daylab.
  */
 async function SessionNav({ app }: { app: boolean }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()])

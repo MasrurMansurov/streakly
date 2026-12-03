@@ -14,7 +14,7 @@ export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
 // 31 nights in pairs, "as usual" (plain) and "phone outside" (hatched): an illustration, not anyone's layout
-const NIGHTS = "AABBAABBBBAAAABBAABBBBAABBAABBA".split("").map((c) => (c === "A" ? ("done" as const) : ("hatched" as const)))
+const NIGHTS = "AABBAABBBBAAAABBAABBBBAABBAABBA".split("").map((c) => (c === "A" ? ("usual" as const) : ("hatched" as const)))
 
 /** The link preview of a Lab experiment. */
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {

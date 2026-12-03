@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A Streakly Lab experiment: the question, how it works, an honest note on what
+ * A Lab experiment: the question, how it works, an honest note on what
  * a month can tell you, and — for a participant — tonight, the nights so far
  * and, after the season, the result and a decision. The analysis is
  * pre-registered in lib/lab.ts; the season is the one stored when you joined.

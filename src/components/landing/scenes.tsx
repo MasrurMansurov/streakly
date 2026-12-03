@@ -51,7 +51,7 @@ function Scene({ title, text, flip, children, locale }: { title: string; text: s
   )
 }
 
-/** Three moments only Streakly has, each shown with the piece of UI that handles it. */
+/** Three moments only Daylab has, each shown with the piece of UI that handles it. */
 export function Scenes({ locale }: { locale: Locale }) {
   const d: Dict = getDictionary(locale).landing.scenes
   return (
