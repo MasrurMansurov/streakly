@@ -556,6 +556,10 @@ export type Database = {
         Args: { p_habit: string; p_day: string }
         Returns: boolean
       }
+      repeat_experiment: {
+        Args: { p_slug: string; p_today: string }
+        Returns: string
+      }
       protocol_members: {
         Args: { p_slug: string }
         Returns: number

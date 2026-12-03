@@ -910,7 +910,9 @@ export async function getLabLine(): Promise<LabLine | null> {
     .limit(1)
   const latest = rows?.[0]
   const protocol = latest ? anyProtocol(latest.protocol) : null
-  if (latest && protocol) return labLine(protocol, today, await loadMe(supabase, user.id, latest))
+  // the line only speaks while a run holds me or for two weeks after (the result):
+  // past that, skip the three per-run queries on every Today load
+  if (latest && protocol && today <= addDays(holdsUntil(latest), 14)) return labLine(protocol, today, await loadMe(supabase, user.id, latest))
   return labLine(PHONE_NIGHT, today, null)
 }
 

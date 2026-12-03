@@ -101,7 +101,9 @@ The first experiment runs in January 2027: **[does sleeping with your phone outs
 - **Pre-registered.** The analysis was committed before the first night ([`src/lib/lab.ts`](src/lib/lab.ts), commit `e1675c2`): mean energy after "phone outside" nights minus after usual nights, by assignment; a randomization test that re-draws the coin flips under the same scheme; a 90% interval by test inversion. The optional "did it happen?" taps are shown beside the result and never filter it.
 - **Honest about its reach.** On 300 simulated seasons it reports a false difference 6% of the time, finds a real +1 point 89% of the time and +0.5 only 41%. A month sees large effects; the page says so, and that the answer is about you, not about people in general.
 
-Next: your own question from a set of open protocols, seasons that start any day, and results you can share. See [the plan](docs/growth-plan.md).
+Five more questions run any time ([the catalog](https://streakly-pied-six.vercel.app/en/lab)): no screens in the last hour before bed, no caffeine after 2 pm, in bed by 23:00 (energy); a 20-minute evening walk, three lines about the day (mood). Each is 28 nights from the night you join, one experiment at a time, and ends with keep / drop / run it again. Measured on simulated 28-night seasons: no effect → a false "clear" 3% of the time; +1 point found 82%.
+
+Next: results you can share, and protocols anyone can write and fork. See [the plan](docs/growth-plan.md).
 
 ## Features
 
@@ -314,7 +316,7 @@ Done in the latest rounds: **Streakly Lab** with its first pre-registered experi
 Next:
 - [ ] Squads of 5–6 with a weekly comparison
 - [ ] A voluntary "points at stake" mode: lose them if you miss two days in a row
-- [ ] Lab: your own question from open protocols, seasons that start any day, shareable results
+- [ ] Lab: shareable results; open protocols anyone can write and fork
 - [ ] A **Telegram bot** for check-ins
 
 ## License & credits

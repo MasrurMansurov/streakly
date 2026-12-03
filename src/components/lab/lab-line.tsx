@@ -24,7 +24,7 @@ export function LabLine({ line }: { line: Line }) {
   const href = `/lab/${line.slug}`
 
   if (line.kind !== "night") {
-    const text = line.kind === "invite" ? l.dashJoin : line.kind === "upcoming" ? l.dashIn(line.daysTo) : line.kind === "waiting" ? l.dashWaiting : l.dashResult
+    const text = line.kind === "invite" ? l.dashJoin : line.kind === "upcoming" ? l.dashIn(c.short, line.daysTo) : line.kind === "waiting" ? l.dashWaiting : l.dashResult
     return (
       <Link href={href} className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50">
         <span className="min-w-0 flex-1 truncate">{text}</span>

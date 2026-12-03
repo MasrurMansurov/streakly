@@ -98,7 +98,7 @@ export async function exportMyData(): Promise<ExportResult> {
       // Lab experiments with their "did it happen?" nights (one row each, at most a few)
       supabase
         .from("experiments")
-        .select("id, protocol, joined_on, seed")
+        .select("id, protocol, joined_on, seed, season_start, season_end, decision")
         .eq("user_id", user.id)
         .then(async ({ data }) => {
           const ids = (data ?? []).map((e) => e.id)
@@ -132,10 +132,11 @@ export async function exportMyData(): Promise<ExportResult> {
     }
     if (experiments.length > 0) {
       rows.push([])
-      rows.push(["experiment", "joined", "seed", "night", "it_happened"])
+      rows.push(["experiment", "season_start", "season_end", "joined", "decision", "seed", "night", "it_happened"])
       for (const e of experiments) {
-        if (e.nights.length === 0) rows.push([e.protocol, e.joined_on, e.seed, null, null])
-        for (const n of e.nights) rows.push([e.protocol, e.joined_on, e.seed, n.night, n.followed ? "yes" : "no"])
+        const run = [e.protocol, e.season_start, e.season_end, e.joined_on, e.decision, e.seed]
+        if (e.nights.length === 0) rows.push([...run, null, null])
+        for (const n of e.nights) rows.push([...run, n.night, n.followed ? "yes" : "no"])
       }
     }
     if (rewards.length > 0) {

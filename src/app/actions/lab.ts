@@ -4,18 +4,19 @@ import { refresh } from "next/cache"
 import { z } from "zod"
 
 import { track } from "@/app/actions/analytics"
+import { formatDay } from "@/i18n"
 import { getActionT } from "@/i18n/server"
 import { dbFailure } from "@/lib/action-error"
 import { getCurrentUser, getToday } from "@/lib/data"
-import { isISODate } from "@/lib/dates"
+import { isISODate, type ISODate } from "@/lib/dates"
 import { guestBlocked } from "@/lib/guest"
 import { anyProtocol, isRolling } from "@/lib/lab"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation"
 
 async function setup() {
-  const [{ t }, user, supabase] = await Promise.all([getActionT(), getCurrentUser(), createClient()])
-  return { t, user, supabase }
+  const [{ t, locale }, user, supabase] = await Promise.all([getActionT(), getCurrentUser(), createClient()])
+  return { t, locale, user, supabase }
 }
 
 /**
@@ -105,13 +106,28 @@ const decision = z.enum(["keep", "drop", "repeat"])
 export async function decideExperiment(slug: string, choice: string): Promise<ActionResult> {
   const blocked = await guestBlocked()
   if (blocked) return blocked
-  const { t, user, supabase } = await setup()
+  const { t, locale, user, supabase } = await setup()
   if (!user) return { ok: false, error: t.validation.notSignedIn }
   const p = anyProtocol(slug)
   const parsed = decision.safeParse(choice)
   if (!p || !parsed.success || (parsed.data === "repeat" && !isRolling(p))) return { ok: false, error: t.validation.invalidInput }
   const run = await latestRun(supabase, user.id, slug)
   if (!run) return { ok: false, error: t.validation.invalidInput }
+
+  if (parsed.data === "repeat") {
+    // the new run and the decision together, or neither; the new season starts
+    // on the first night the old one no longer holds (tonight, or tomorrow on reveal day)
+    const { today } = await getToday()
+    const { data: starts, error } = await supabase.rpc("repeat_experiment", { p_slug: slug, p_today: today })
+    if (error || !starts) {
+      if (error?.code === "42501") return { ok: false, error: t.lab.notOverYet }
+      if (error?.code === "23P01") return { ok: false, error: t.lab.oneAtATime }
+      return { ok: false, error: error ? dbFailure(t, error) : t.common.somethingWrong }
+    }
+    await Promise.all([track("experiment_decided", { slug, decision: "repeat" }), track("experiment_joined", { slug, repeat: true })])
+    refresh()
+    return { ok: true, message: t.lab.repeatStarts(formatDay(locale, starts as ISODate, { day: "numeric", month: "long" })) }
+  }
 
   const { data, error } = await supabase
     .from("experiments")
@@ -121,11 +137,6 @@ export async function decideExperiment(slug: string, choice: string): Promise<Ac
   if (error) return { ok: false, error: dbFailure(t, error) }
   if (!data?.length) return { ok: false, error: t.lab.notOverYet } // RLS: only after the season
   await track("experiment_decided", { slug, decision: parsed.data })
-
-  if (parsed.data === "repeat") {
-    const joined = await joinExperiment(slug)
-    if (!joined.ok) return joined
-  }
   refresh()
   return { ok: true, message: t.lab.decided[parsed.data] }
 }

@@ -179,9 +179,12 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
       </div>
     )
   }
-  // my latest run of this protocol, while it runs or until I've decided what to do with it
-  if (viewer.me && !(viewer.me.decision && viewer.me.decision !== "repeat" && isRolling(p))) {
-    return <MySeason protocol={p} c={c} p={viewer.me.season} view={view} me={viewer.me} t={t} locale={locale} />
+  // my latest run of this protocol: while it runs, until I decide, and for two weeks after
+  // its last morning (the result and my decision stay in view); the January pilot always
+  const me = viewer.me
+  const recent = me && (!isRolling(p) || !me.decision || today <= addDays(me.season.end, me.season.outcomeLag + 14))
+  if (me && recent) {
+    return <MySeason protocol={p} c={c} p={me.season} view={view} me={me} t={t} locale={locale} />
   }
   if (viewer.other) {
     const other = anyProtocol(viewer.other.slug)
@@ -234,7 +237,12 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
         <p className="font-medium">
           {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${c.tonight[tonight.condition]}` : l.seasonOver}
         </p>
-        {today < p.start && <p className="text-sm text-muted-foreground">{typo(locale, c.startsOn)}</p>}
+        {today < p.start && (
+          <p className="text-sm text-muted-foreground">
+            {/* the pilot names its own date; a rolling season (a repeat) starts on the night it got */}
+            {typo(locale, isRolling(protocol) ? l.startsOnDate(formatDay(locale, p.start, { day: "numeric", month: "long" })) : c.startsOn)}
+          </p>
+        )}
         {!open && elapsed > 0 && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
       </div>
 
