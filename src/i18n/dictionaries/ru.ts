@@ -69,7 +69,7 @@ export const ru: Dictionary = {
     liveDemo: {
       day: "Сегодня",
       left: (n: number) => (n === 0 ? "всё сделано" : `осталось ${n}`),
-      hint: "Нажмите на кружок, чтобы отметить",
+      hint: "Нажмите на клетку, чтобы отметить",
       allDone: "На сегодня всё — так серии и растут.",
       streak: (n: number) => `${n} ${p(n, "день", "дня", "дней")}`,
       weekly: (done: number) => `${done}/3 на неделе`,
@@ -223,7 +223,7 @@ export const ru: Dictionary = {
     when: (cue: string) => `Когда: ${cue.charAt(0).toLowerCase()}${cue.slice(1)}`,
     miniDo: (label: string) => `Хотя бы: ${label}`,
     miniDone: "мини",
-    miniDoneHint: "Сделана мини-версия — нажмите на круг, чтобы засчитать полностью",
+    miniDoneHint: "Сделана мини-версия — нажмите на клетку, чтобы засчитать полностью",
     miniDayStatus: (day: string) => `${day}: сделана мини-версия`,
     markMini: (name: string, label: string) => `Отметить мини-версию «${name}» (${label}) на сегодня`,
     dayStatus: (day: string, done: boolean) => `${day}: ${done ? "выполнено" : "не выполнено"}`,

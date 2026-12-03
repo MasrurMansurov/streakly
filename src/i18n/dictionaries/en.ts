@@ -67,7 +67,7 @@ export const en = {
     liveDemo: {
       day: "Today",
       left: (n: number) => (n === 0 ? "all done" : `${n} left`),
-      hint: "Tap a circle to check it off",
+      hint: "Tap a cell to check it off",
       allDone: "Everything for today — that's how streaks grow.",
       streak: (n: number) => `${n} ${p(n, "day", "days")}`,
       weekly: (done: number) => `${done}/3 this week`,
@@ -221,7 +221,7 @@ export const en = {
     when: (cue: string) => `When: ${cue.charAt(0).toLowerCase()}${cue.slice(1)}`,
     miniDo: (label: string) => `At least: ${label}`,
     miniDone: "mini",
-    miniDoneHint: "Mini version done — tap the circle to count it in full",
+    miniDoneHint: "Mini version done — tap the cell to count it in full",
     miniDayStatus: (day: string) => `${day}: mini version done`,
     markMini: (name: string, label: string) => `Mark the mini version of "${name}" (${label}) as done today`,
     dayStatus: (day: string, done: boolean) => `${day}: ${done ? "done" : "not done"}`,
