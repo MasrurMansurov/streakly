@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import type { Metadata } from "next"
 
 import { JsonLd } from "@/components/json-ld"
@@ -27,11 +28,11 @@ function landingJsonLd(locale: string, description: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: "Streakly", inLanguage: ["en", "ru"] },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: BRAND_NAME, inLanguage: ["en", "ru"] },
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}/#app`,
-        name: "Streakly",
+        name: BRAND_NAME,
         url,
         description,
         applicationCategory: "LifestyleApplication",
@@ -57,7 +58,7 @@ export default async function Home() {
         <section className="mx-auto grid max-w-5xl gap-12 px-4 py-20 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
           <div className="grid gap-6">
             {/* no entrance animation on the hero text: it is the LCP element and must paint immediately */}
-            <h1 className="font-brand text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.02em] text-balance sm:text-[2.75rem]">
+            <h1 className="text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.02em] text-balance sm:text-[2.75rem]">
               {typo(locale, t.landing.titleStart)} <span className="text-primary">{typo(locale, t.landing.titleAccent)}</span>.
             </h1>
             <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground">{typo(locale, t.landing.subtitle)}</p>
@@ -115,7 +116,7 @@ export default async function Home() {
 
         <section aria-labelledby="faq-title" className="border-t">
           <div className="mx-auto grid max-w-3xl gap-6 px-4 py-20">
-            <h2 id="faq-title" className="font-brand text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
+            <h2 id="faq-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               {typo(locale, t.landing.faqTitle)}
             </h2>
             <div className="divide-y rounded-xl border">

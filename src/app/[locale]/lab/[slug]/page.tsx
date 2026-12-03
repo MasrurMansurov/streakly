@@ -58,7 +58,7 @@ export default async function LabPage({ params }: Props) {
       <SiteHeader />
       <main id="main" className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-10 px-4 py-10 sm:py-14">
         <header className="grid gap-3">
-          <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
+          <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
           <p className="text-sm text-muted-foreground tabular-nums">
             {c.dates}
             <Suspense fallback={null}>

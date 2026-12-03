@@ -16,7 +16,7 @@ test("export downloads all check-ins as CSV", async ({ page }) => {
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export CSV" }).click()
   const file = await download
-  expect(file.suggestedFilename()).toMatch(/^streakly-\d{4}-\d{2}-\d{2}\.csv$/)
+  expect(file.suggestedFilename()).toMatch(/^daylab-\d{4}-\d{2}-\d{2}\.csv$/)
   const csv = await readFile((await file.path())!, "utf8")
   const lines = csv.trim().split("\r\n")
   expect(lines[0]).toContain("habit,description,color,times_per_week,created,archived,date,note")
@@ -30,7 +30,7 @@ test("export JSON: the open format, and the log rebuilds the check-ins", async (
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export JSON" }).click()
   const file = await download
-  expect(file.suggestedFilename()).toMatch(/^streakly-\d{4}-\d{2}-\d{2}\.json$/)
+  expect(file.suggestedFilename()).toMatch(/^daylab-\d{4}-\d{2}-\d{2}\.json$/)
   const data = JSON.parse(await readFile((await file.path())!, "utf8")) as {
     format: string
     habits: { id: string; name: string }[]

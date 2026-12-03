@@ -19,8 +19,6 @@ const ROOT = new URL("..", import.meta.url).pathname
 
 /** Files allowed to use raw colors, each with the reason. */
 const COLOR_ALLOW = {
-  // sample habits in the hero — habit colors, like lib/habit-colors.ts
-  "src/components/landing/today-demo.tsx": "sample habit colors",
   // print sheets: fixed ink on paper, independent of the theme
   "src/app/[locale]/habit-tracker-printable/printable-tracker.tsx": "print sheet",
   "src/app/[locale]/year-in-pixels/year-in-pixels.tsx": "print sheet",

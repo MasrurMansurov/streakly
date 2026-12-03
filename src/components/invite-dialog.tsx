@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND_NAME } from "@/lib/brand"
 import { CopyIcon, SendIcon, UserPlusIcon } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
@@ -34,7 +35,7 @@ export function InviteDialog({ habits, trigger }: { habits: HabitChoice[]; trigg
       try {
         const url = await link()
         if (navigator.share) {
-          await navigator.share({ title: "Streakly", text: t.invite.shareText, url })
+          await navigator.share({ title: BRAND_NAME, text: t.invite.shareText, url })
           void track("invite_link_copied", { how: "share", habit: Boolean(habitId) }).catch(() => {})
         } else {
           await navigator.clipboard.writeText(url)

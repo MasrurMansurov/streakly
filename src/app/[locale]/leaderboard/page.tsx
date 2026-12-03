@@ -95,7 +95,7 @@ function Row({ row, place, t }: { row: LeaderboardRow; place: number; t: Diction
     <tr className="transition-colors hover:bg-muted/40">
       <td className="px-3 py-2.5 tabular-nums">
         {/* the place is a number in the brand face; only the leader gets a mark */}
-        {place === 1 ? <TrophyIcon className="size-4 text-streak" aria-label="#1" /> : <span className="font-brand tabular-nums">{place}</span>}
+        {place === 1 ? <TrophyIcon className="size-4 text-streak" aria-label="#1" /> : <span className="font-data tabular-nums">{place}</span>}
       </td>
       <td className="px-3 py-2.5">
         <Link href={`/u/${row.username}`} className="flex min-w-0 items-center gap-2.5">

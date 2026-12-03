@@ -1,6 +1,6 @@
 "use client"
 
-import { CameraIcon, CheckIcon, CircleIcon, FlameIcon, HandshakeIcon, LockIcon, XIcon } from "lucide-react"
+import { CameraIcon, CheckIcon, CircleIcon, HandshakeIcon, LockIcon, XIcon } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -18,6 +18,7 @@ import { duoStreak, type Pact } from "@/lib/pacts"
 import { ProofDialog } from "./proof-dialog"
 import { cn } from "@/lib/utils"
 import { initials } from "@/lib/initials"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Props = { pacts: Pact[]; byHabit: Map<string, Set<ISODate>>; today: ISODate; habits: HabitChoice[] }
 
@@ -115,7 +116,7 @@ function ActivePact({ pact, mine, today }: { pact: Pact; mine: Set<ISODate> | un
   return (
     <>
       <div className="flex items-baseline gap-2">
-        <FlameIcon className={cn("size-5 self-center", s.current > 0 ? "text-streak" : "text-muted-foreground/50")} />
+        <StreakGlyph empty={s.current === 0} className={cn("size-5 self-center", s.current > 0 ? "text-streak" : "text-muted-foreground/50")} />
         <span className="font-heading text-2xl font-semibold">{s.current}</span>
         <span className="text-sm text-muted-foreground">{t.pacts.duoUnit(s.current)}</span>
         <span className="ml-auto text-xs text-muted-foreground">{t.pacts.best(s.best)}</span>

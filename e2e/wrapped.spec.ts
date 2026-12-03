@@ -13,7 +13,7 @@ async function signIn(page: Page, email: string, password: string) {
 test("year in review: tap through the story and get the share image", async ({ page }) => {
   await signIn(page, "demo@streakly.dev", "streakly-demo")
   await page.goto("/wrapped")
-  await expect(page.getByText(/Your (\d{4}|first \d+ days?) on Streakly/)).toBeVisible()
+  await expect(page.getByText(/Your (\d{4}|first \d+ days?) on Daylab/)).toBeVisible()
   await page.getByRole("button", { name: "Next" }).last().click()
   await expect(page.getByText("Check-ins", { exact: true })).toBeVisible()
   // the keyboard works too, up to the last screen

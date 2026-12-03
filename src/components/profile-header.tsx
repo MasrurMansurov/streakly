@@ -1,4 +1,4 @@
-import { FlameIcon, LinkIcon, PinIcon } from "lucide-react"
+import { LinkIcon, PinIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { AchievementBadge } from "@/components/achievement-badge"
@@ -7,6 +7,7 @@ import { habitColor } from "@/lib/habit-colors"
 import { ACCENTS, asAccent, asBanner, asFrame, bannerBackground, linkLabel, readableTextOn } from "@/lib/profile-style"
 import { cn } from "@/lib/utils"
 import { initials } from "@/lib/initials"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 export type ProfileLook = {
   name: string
@@ -117,7 +118,7 @@ export function ProfileHeader({ look, subtitle, labels, action, compact }: Props
                   <span className={cn("size-2 shrink-0 rounded-full", habitColor(look.featured.color).dot)} />
                   <span className="truncate font-medium">{look.featured.name}</span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 text-muted-foreground">
-                    <FlameIcon className="size-3.5 text-streak" /> {look.featured.streak}
+                    <StreakGlyph className="size-3.5 text-streak" /> {look.featured.streak}
                   </span>
                 </span>
               )}

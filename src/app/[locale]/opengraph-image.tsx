@@ -1,10 +1,11 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 
 import { getDictionary, isLocale, locales } from "@/i18n"
 import { OG_HEADING, OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 
-export const alt = "Streakly — a free, open-source habit tracker"
+export const alt = `${BRAND_NAME} — a free, open-source habit tracker`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -38,7 +39,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, color: "#a8a49c" }}>
           <img src={LOGO} width={52} height={52} alt="" />
-          Streakly
+          {BRAND_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 66, fontFamily: OG_HEADING, fontWeight: 700, letterSpacing: -2, lineHeight: 1.08 }}>

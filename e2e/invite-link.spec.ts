@@ -29,7 +29,7 @@ test("invite link: a new person signs up through it and gets the pact", async ({
   const visitorCtx = await browser.newContext()
   const page = await visitorCtx.newPage()
   await page.goto(new URL(link).pathname)
-  await expect(page.getByRole("heading", { name: "Demo User invites you to Streakly" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Demo User invites you to Daylab" })).toBeVisible()
   await expect(page.getByText("Read 10 pages", { exact: true })).toBeVisible()
   // the link preview image renders
   const og = await page.request.get(`${new URL(link).pathname}/opengraph-image`)

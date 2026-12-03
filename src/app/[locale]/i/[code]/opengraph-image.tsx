@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import { connection } from "next/server"
 
@@ -8,7 +9,7 @@ import { OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 import { createPublicClient } from "@/lib/supabase/server"
 
-export const alt = "An invite to Streakly"
+export const alt = `An invite to ${BRAND_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -19,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   await connection()
   const { data } = isInviteCode(code) ? await createPublicClient().rpc("invite_preview", { p_code: code }) : { data: null }
   const invite = data?.[0]
-  const name = invite?.inviter_name ?? "Streakly"
+  const name = invite?.inviter_name ?? BRAND_NAME
   const habitHex = invite?.habit_color && invite.habit_color in HABIT_COLORS ? HABIT_COLORS[invite.habit_color as HabitColor].hex : "#7fc489"
 
   return new ImageResponse(
@@ -39,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
           <img src={LOGO} width={48} height={48} alt="" />
-          Streakly
+          {BRAND_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div style={{ fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.1 }}>{t.invite.title(name)}</div>

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import { connection } from "next/server"
 
@@ -7,7 +8,7 @@ import { addDays, todayIn, weekdayMon0 } from "@/lib/dates"
 import { OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 
-export const alt = "Habit streaks on Streakly"
+export const alt = `Habit streaks on ${BRAND_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -23,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const data = await getPublicProfile(username.toLowerCase())
   const today = todayIn("UTC")
 
-  const name = data ? data.profile.display_name || `@${data.profile.username}` : "Streakly"
+  const name = data ? data.profile.display_name || `@${data.profile.username}` : BRAND_NAME
   const habits = data?.habits ?? []
   const logs = data?.logs ?? []
 
@@ -56,7 +57,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
           <img src={LOGO} width={48} height={48} alt="" />
-          Streakly
+          {BRAND_NAME}
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>

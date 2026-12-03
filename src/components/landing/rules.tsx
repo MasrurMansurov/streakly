@@ -35,7 +35,7 @@ export function Rules({ locale }: { locale: Locale }) {
   return (
     <div className="mx-auto grid max-w-5xl gap-10 px-4 py-20">
       <div className="grid max-w-2xl gap-2">
-        <h2 id="rules-title" className="font-brand text-xl font-semibold tracking-[-0.01em] text-balance sm:text-2xl">
+        <h2 id="rules-title" className="text-xl font-semibold tracking-[-0.02em] text-balance sm:text-2xl">
           {typo(locale, r.title)}
         </h2>
         <p className="text-muted-foreground">{typo(locale, r.lead)}</p>

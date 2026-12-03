@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-// Streakly Lab, stage 2: the catalog, a rolling experiment that starts tonight,
+// Lab, stage 2: the catalog, a rolling experiment that starts tonight,
 // and "one experiment at a time".
 
 const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }

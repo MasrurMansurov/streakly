@@ -33,7 +33,7 @@ export default async function LabCatalog() {
       <SiteHeader />
       <main id="main" className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-8 px-4 py-10 sm:py-14">
         <header className="grid gap-3">
-          <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{l.catalogTitle}</h1>
+          <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{l.catalogTitle}</h1>
           <p className="max-w-prose text-pretty">{typo(locale, l.catalogLead)}</p>
         </header>
 

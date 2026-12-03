@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "./brand"
 import { createHash } from "node:crypto"
 
 /**
@@ -22,7 +23,7 @@ export async function pwnedCount(password: string): Promise<number | null> {
   try {
     const res = await fetch(`https://api.pwnedpasswords.com/range/${sha1.slice(0, 5)}`, {
       // padding hides the real size of the response
-      headers: { "Add-Padding": "true", "User-Agent": "Streakly" },
+      headers: { "Add-Padding": "true", "User-Agent": BRAND_NAME },
       signal: AbortSignal.timeout(2500),
       cache: "no-store",
     })

@@ -27,7 +27,7 @@ const onest = Onest({ variable: "--font-sans", subsets: ["latin", "cyrillic"] })
 // Martian Mono for numbers, dates and Lab data: fixed-width digits, a quiet "lab notebook" voice
 const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin", "cyrillic"], weight: ["400", "500"] })
 // Unbounded draws only the "daylab" wordmark (one weight, Latin)
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin", "cyrillic"], weight: ["600"] })
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["600"] })
 
 /** Prerender every page once per language. */
 export function generateStaticParams() {

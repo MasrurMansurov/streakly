@@ -56,7 +56,7 @@ export function HabitTemplates() {
             onClick={() => add(key)}
             className={cn(
               "group flex items-center gap-3 rounded-xl border bg-card p-3 text-left transition outline-none",
-              "hover:border-foreground/20 hover:shadow-sm focus-visible:ring-3 focus-visible:ring-ring/50",
+              "hover:border-foreground/20 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring",
               "disabled:cursor-default",
               done && "border-done/40 bg-done-soft"
             )}

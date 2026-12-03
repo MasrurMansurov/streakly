@@ -1,18 +1,19 @@
 "use client"
 
-import { CheckIcon, FlameIcon } from "lucide-react"
+import { CheckIcon } from "lucide-react"
 import { useState } from "react"
 
 import { ConfettiBurst } from "@/components/confetti-burst"
 import { Link } from "@/components/link"
 import { useI18n } from "@/i18n/client"
 import { cn } from "@/lib/utils"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 /** The three sample habits: daily streaks or a weekly goal, with the week so far (Mon…Sat; Sunday is today). */
 const HABITS = [
-  { color: "bg-emerald-500", soft: "bg-emerald-500/55", streak: 16, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
-  { color: "bg-sky-500", soft: "bg-sky-500/55", streak: 2, weekly: true, week: [1, 0, 1, 0, 0, 0], done: true },
-  { color: "bg-rose-500", soft: "bg-rose-500/55", streak: 23, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
+  { color: "bg-habit-emerald", soft: "bg-habit-emerald/55", streak: 16, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
+  { color: "bg-habit-sky", soft: "bg-habit-sky/55", streak: 2, weekly: true, week: [1, 0, 1, 0, 0, 0], done: true },
+  { color: "bg-habit-rose", soft: "bg-habit-rose/55", streak: 23, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
 ] as const
 
 /**
@@ -43,7 +44,7 @@ export function TodayDemo() {
 
   return (
     <div className="grid gap-3">
-      <div className="rounded-2xl border bg-card p-5 shadow-[0_1px_2px_oklch(0_0_0/0.04),0_8px_24px_-12px_oklch(0.3_0.05_165/0.18)]">
+      <div className="rounded-2xl border bg-card p-5 shadow-raised">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-semibold">{d.day}</span>
           <span className="text-xs text-muted-foreground tabular-nums">{d.left(left)}</span>
@@ -59,8 +60,8 @@ export function TodayDemo() {
                   aria-label={isDone ? d.unmark(d.habits[i]) : d.mark(d.habits[i])}
                   onClick={() => toggle(i)}
                   className={cn(
-                    "relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color,transform] duration-200 ease-out active:scale-90",
-                    isDone ? cn("border-transparent text-white", h.color) : "border-muted-foreground/35 hover:border-muted-foreground/60"
+                    "relative flex size-10 shrink-0 items-center justify-center rounded-[12px] border-2 transition-[background-color,border-color,transform] duration-200 ease-out active:scale-90",
+                    isDone ? cn("border-transparent text-white", h.color) : "border-input hover:border-foreground/50"
                   )}
                 >
                   <CheckIcon
@@ -73,7 +74,7 @@ export function TodayDemo() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm leading-snug font-medium">{d.habits[i]}</span>
                   <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                    <FlameIcon className={cn("size-3", isDone ? "text-orange-500" : "text-orange-500/70")} aria-hidden />
+                    <StreakGlyph className={cn("size-3", isDone ? "text-foreground" : "text-foreground/60")} aria-hidden />
                     {label(i, isDone)}
                   </span>
                 </span>

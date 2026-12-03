@@ -1,10 +1,11 @@
-import { CheckIcon, FlameIcon, SnowflakeIcon } from "lucide-react"
+import { CheckIcon, SnowflakeIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { getDictionary, type Locale } from "@/i18n"
 import { initials } from "@/lib/initials"
 import { typo } from "@/lib/typography"
 import { cn } from "@/lib/utils"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Dict = ReturnType<typeof getDictionary>["landing"]["scenes"]
 
@@ -42,7 +43,7 @@ function Scene({ title, text, flip, children, locale }: { title: string; text: s
   return (
     <div className="grid items-center gap-8 sm:grid-cols-2 sm:gap-12">
       <div className={cn("grid max-w-md gap-3", flip && "sm:order-2")}>
-        <h2 className="font-brand text-xl font-semibold tracking-[-0.01em] text-balance sm:text-2xl">{typo(locale, title)}</h2>
+        <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance sm:text-2xl">{typo(locale, title)}</h2>
         <p className="leading-relaxed text-pretty text-muted-foreground">{typo(locale, text)}</p>
       </div>
       {children}
@@ -60,7 +61,7 @@ export function Scenes({ locale }: { locale: Locale }) {
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-sm font-medium">{d.freeze.habit}</span>
             <span className="flex items-center gap-1 text-sm font-semibold tabular-nums">
-              <FlameIcon className="size-4 text-streak" /> {d.freeze.streak}
+              <StreakGlyph className="size-4 text-streak" /> {d.freeze.streak}
             </span>
           </div>
           <div className="flex gap-1 sm:gap-1.5">
@@ -103,7 +104,7 @@ export function Scenes({ locale }: { locale: Locale }) {
               ))}
             </span>
             <span className="flex items-center gap-1 text-sm font-semibold tabular-nums">
-              <FlameIcon className="size-4 text-streak" /> {d.pact.streak}
+              <StreakGlyph className="size-4 text-streak" /> {d.pact.streak}
             </span>
           </div>
           {[d.pact.partner, d.pact.you].map((name, row) => (

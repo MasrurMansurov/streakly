@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@/lib/brand"
+import { BRAND_NAME } from "./brand"
 import type { Metadata } from "next"
 
 import { GUIDE_SLUGS } from "@/content/habit-guides"

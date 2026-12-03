@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, Share2Icon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
@@ -67,7 +68,7 @@ export function WrappedStory({ data }: { data: Data }) {
       } else {
         const res = await fetch(`/api/wrapped-card?locale=${locale}`)
         if (!res.ok) throw new Error(String(res.status))
-        const file = new File([await res.blob()], `streakly-${data.year}.png`, { type: "image/png" })
+        const file = new File([await res.blob()], `${BRAND_SLUG}-${data.year}.png`, { type: "image/png" })
         if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text })
         else {
           const url = URL.createObjectURL(file)

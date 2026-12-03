@@ -69,7 +69,7 @@ async function OpenChallenge({ slug }: { slug: string }) {
   return (
     <>
       <header className="grid gap-3">
-        <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
+        <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
         <p className="text-sm text-muted-foreground tabular-nums">
           {c.dates} · {status} · {c.members(board.members)}
         </p>

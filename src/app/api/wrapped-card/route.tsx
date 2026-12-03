@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import type { NextRequest } from "next/server"
 
@@ -69,7 +70,7 @@ export async function GET(request: NextRequest) {
           <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 38, color: "#a8a49c" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO} width={60} height={60} alt="" />
-            Streakly
+            {BRAND_NAME}
           </div>
           <div style={{ fontSize: 84, fontFamily: OG_HEADING, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
             {w.firstDays !== null ? t.wrapped.introFirst(w.firstDays) : t.wrapped.introYear(data.year)}
