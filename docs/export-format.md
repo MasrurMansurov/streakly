@@ -1,4 +1,4 @@
-# Streakly export format · `streakly.checkins/v0`
+# Daylab export format · `streakly.checkins/v0`
 
 Settings → Your data → **Export JSON** downloads one file with every habit and
 every change you made to a check-in, oldest first. It is the same shape the

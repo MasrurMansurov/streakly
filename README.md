@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="public/brand/mark.svg" width="72" alt="Streakly logo" />
+  <img src="public/brand/mark.svg" width="72" alt="Daylab logo" />
 </p>
 
-<h1 align="center">Streakly</h1>
+<h1 align="center">Daylab</h1>
+
+<p align="center">Habits, honestly. Formerly Streakly.</p>
 
 <p align="center">
   <b>A habit tracker built around how habits actually stick</b> — forgiving streaks, if-then plans,<br/>
@@ -62,8 +64,8 @@
 
 ## Contents
 
-- [Why Streakly is different](#why-streakly-is-different)
-- [Streakly Lab: experiments on yourself](#streakly-lab-experiments-on-yourself)
+- [Why Daylab is different](#why-daylab-is-different)
+- [Lab: experiments on yourself](#lab-experiments-on-yourself)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -74,12 +76,12 @@
 - [Roadmap](#roadmap)
 - [License & credits](#license--credits)
 
-## Why Streakly is different
+## Why Daylab is different
 
-Most trackers punish you for one bad day and then wonder why people quit. Streakly's features come from a
+Most trackers punish you for one bad day and then wonder why people quit. Daylab's features come from a
 research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-formation science:
 
-| Idea | In Streakly | Why |
+| Idea | In Daylab | Why |
 |---|---|---|
 | Coming back should be cheap | Streak **freezes** (2/month), **repair** a missed day, **vacation mode**, a gentle note instead of "you broke it", a "welcome back" on return | Seeing a broken streak lowers continuation; repairability softens it. Rewarding the return after a miss was the best of 54 programs in a 61k-person megastudy |
 | Do it when you remember | **One-tap check-in from the notification**, app-icon badge, **mini versions** ("at least 1 page") | Friction at the moment of intent is where habits die |
@@ -88,7 +90,7 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 | Show people their own patterns — honestly | **Insights** and **"How you felt"**: habits that go together, a weak weekday, mood on days with vs. without a habit — each tested against chance before it's shown | Self-monitoring works when it's specific; a pattern that's really noise teaches the wrong thing |
 | Landmarks start things | **Fresh start** on a new week, month, year or the end of a break; an open **January challenge** | People begin after temporal landmarks — and put things off *until* one, so it speaks only on the day itself |
 
-## Streakly Lab: experiments on yourself
+## Lab: experiments on yourself
 
 Insights find patterns in what already happened; they can't say what causes what. Lab can, for one
 person, by doing what a clinical trial does: a coin decides.
@@ -311,7 +313,7 @@ Vercel deploys `main` automatically. Functions run in `fra1` (see `vercel.json`)
 
 ## Roadmap
 
-Done in the latest rounds: **Streakly Lab** with its first pre-registered experiment and an evening push for it, an append-only log of every check-in change with an open JSON export, honest insights (tested against chance) and "How you felt" on every habit, high fives and nudges, shared streaks with friends, invite gifts, an open January challenge, fresh-start prompts on landmarks, surprise profile rewards — on top of a no-sign-up demo, invite links, the year in review, per-habit reminders, private habits, comeback bonuses, one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges and pacts.
+Done in the latest rounds: **Lab** with its first pre-registered experiment and an evening push for it, an append-only log of every check-in change with an open JSON export, honest insights (tested against chance) and "How you felt" on every habit, high fives and nudges, shared streaks with friends, invite gifts, an open January challenge, fresh-start prompts on landmarks, surprise profile rewards — on top of a no-sign-up demo, invite links, the year in review, per-habit reminders, private habits, comeback bonuses, one-tap check-ins from notifications, mini versions, streak repair & vacation mode, if-then plans, challenges and pacts.
 
 Next:
 - [ ] Squads of 5–6 with a weekly comparison
@@ -321,6 +323,6 @@ Next:
 
 ## License & credits
 
-[MIT](LICENSE) © 2026 Masrur Mansurov. The Streakly name and logo identify this project.
+[MIT](LICENSE) © 2026 Masrur Mansurov. The Daylab name and logo identify this project.
 
 Fonts: [Unbounded](https://github.com/googlefonts/unbounded) and [Onest](https://github.com/simpals/onest), SIL Open Font License 1.1 (see `src/assets/fonts`). Icons: [Lucide](https://lucide.dev) (ISC).
