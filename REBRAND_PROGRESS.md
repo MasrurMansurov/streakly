@@ -192,3 +192,4 @@ Commits on `rebrand`: c0abb20 (phase 3), 93a8509 (name, shared, Today, check-in)
 - The new switch has an accessible name (it had none).
 - Checked on screen with test data (removed after): the January pilot mid-season (three night states distinguishable in both themes), the share card and the year recap image.
 - "After" screenshots were taken before these four fixes; they don't change layout.
+- Final full e2e at e05a4ae: **121 passed** (2026-12-07). One earlier run at the same commit had 17 timeouts ("browser has been closed"); `--last-failed` passed 17/17 and the clean rerun passed all — an environment hiccup, not the code.
