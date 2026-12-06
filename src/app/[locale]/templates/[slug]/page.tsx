@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import type { Metadata } from "next"
 import { CheckIcon, ChevronRightIcon, LightbulbIcon } from "lucide-react"
 import { notFound } from "next/navigation"
@@ -48,7 +49,7 @@ export default async function GuidePage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Streakly", item: `${SITE_URL}/${locale}` },
+            { "@type": "ListItem", position: 1, name: BRAND_NAME, item: `${SITE_URL}/${locale}` },
             { "@type": "ListItem", position: 2, name: t.guides.breadcrumbs, item: `${SITE_URL}/${locale}/templates` },
             { "@type": "ListItem", position: 3, name: g.title, item: `${SITE_URL}/${locale}/templates/${slug}` },
           ],

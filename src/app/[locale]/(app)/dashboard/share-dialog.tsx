@@ -1,5 +1,6 @@
 "use client"
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { CopyIcon, DownloadIcon, Share2Icon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -26,7 +27,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
   const done = (how: "share" | "download" | "copy") => void track("share_done", { how, period }).catch(() => {})
 
   const src = `/api/share-card?period=${period}&locale=${locale}`
-  const filename = `streakly-${period}.png`
+  const filename = `${BRAND_SLUG}-${period}.png`
 
   const imageFile = async () => {
     const res = await fetch(src)

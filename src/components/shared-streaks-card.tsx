@@ -1,4 +1,3 @@
-import { FlameIcon } from "lucide-react"
 
 import { Link } from "@/components/link"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -6,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getDictionary, type Locale } from "@/i18n"
 import { initials } from "@/lib/initials"
 import { cn } from "@/lib/utils"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Row = {
   person: { id: string; username: string; name: string; avatarUrl: string | null }
@@ -46,8 +46,8 @@ export function SharedStreaksCard({ rows, locale }: { rows: Row[]; locale: Local
               </div>
               {r.streak > 0 && (
                 <span className="flex shrink-0 items-center gap-1 text-sm" aria-label={t.days(r.streak)}>
-                  <FlameIcon className={cn("size-4", r.meToday && r.friendToday ? "text-streak" : "text-streak/60")} aria-hidden />
-                  <span className="font-brand font-semibold tabular-nums">{r.streak}</span>
+                  <StreakGlyph className={cn("size-4", r.meToday && r.friendToday ? "text-streak" : "text-streak/60")} aria-hidden />
+                  <span className="font-data font-semibold tabular-nums">{r.streak}</span>
                 </span>
               )}
             </li>

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../lib/brand"
 import type { Locale } from "@/i18n"
 import type { TemplateKey } from "@/lib/templates"
 
@@ -35,7 +36,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Drink water habit",
       metaTitle: "Drink Water Habit Tracker — Free Template & Tips",
-      metaDescription: "Build a drink-water habit that lasts: if-then cues, a mini version for busy days, steps and common mistakes. Track it free in Streakly.",
+      metaDescription: `Build a drink-water habit that lasts: if-then cues, a mini version for busy days, steps and common mistakes. Track it free in ${BRAND_NAME}.`,
       intro: "Drinking enough water is one of the easiest habits to start and one of the easiest to forget. The trick is not willpower but a fixed moment and a bottle you can see. How much is enough differs from person to person — the goal here is consistency, not a magic number.",
       frequency: "Every day",
       cues: ["When I sit down at my desk, I fill my bottle", "After each meal, I drink a glass of water", "When I make coffee, I drink a glass of water first"],
@@ -49,7 +50,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка пить воду",
       metaTitle: "Трекер привычки пить воду — бесплатный шаблон и советы",
-      metaDescription: "Как выработать привычку пить воду: планы «если — то», мини-версия для загруженных дней, шаги и частые ошибки. Отслеживайте бесплатно в Streakly.",
+      metaDescription: `Как выработать привычку пить воду: планы «если — то», мини-версия для загруженных дней, шаги и частые ошибки. Отслеживайте бесплатно в ${BRAND_NAME}.`,
       intro: "Пить достаточно воды — одна из самых простых привычек, и её же проще всего забыть. Помогает не сила воли, а фиксированный момент и бутылка на виду. Сколько воды нужно — у всех по-разному; цель здесь регулярность, а не волшебная цифра.",
       frequency: "Каждый день",
       cues: ["Когда сажусь за рабочий стол — наполняю бутылку", "После каждого приёма пищи — стакан воды", "Когда варю кофе — сначала выпиваю стакан воды"],
@@ -65,7 +66,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Read every day habit",
       metaTitle: "Reading Habit Tracker — Read Every Day, Free Template",
-      metaDescription: "Build a daily reading habit: start with 10 pages, a 1-page mini version, if-then cues and steps. Track your reading streak free in Streakly.",
+      metaDescription: `Build a daily reading habit: start with 10 pages, a 1-page mini version, if-then cues and steps. Track your reading streak free in ${BRAND_NAME}.`,
       intro: "Reading every day adds up faster than it seems: ten pages a day is a dozen books a year. What stops most people is not time but friction — the book is in another room, the phone is closer. Make the book the easiest thing to reach at one fixed moment.",
       frequency: "Every day",
       cues: ["Before bed, I read 10 pages", "On the train to work, I open my book instead of the phone", "After lunch, I read for 10 minutes"],
@@ -79,7 +80,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка читать каждый день",
       metaTitle: "Трекер чтения — привычка читать каждый день, бесплатный шаблон",
-      metaDescription: "Как выработать привычку читать каждый день: начните с 10 страниц, мини-версия в 1 страницу, планы «если — то» и шаги. Серия чтения бесплатно в Streakly.",
+      metaDescription: `Как выработать привычку читать каждый день: начните с 10 страниц, мини-версия в 1 страницу, планы «если — то» и шаги. Серия чтения бесплатно в ${BRAND_NAME}.`,
       intro: "Ежедневное чтение копится быстрее, чем кажется: десять страниц в день — это около дюжины книг в год. Мешает обычно не нехватка времени, а лишние усилия: книга в другой комнате, а телефон ближе. Сделайте книгу самым доступным предметом в один и тот же момент.",
       frequency: "Каждый день",
       cues: ["Перед сном читаю 10 страниц", "В дороге на работу открываю книгу вместо телефона", "После обеда читаю 10 минут"],
@@ -95,7 +96,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Daily walk habit",
       metaTitle: "Daily Walk Habit Tracker — 20 Minutes a Day, Free Template",
-      metaDescription: "Make a daily walk a habit: 20 minutes outside, a 5-minute mini version, if-then cues and steps. Track your walking streak free in Streakly.",
+      metaDescription: `Make a daily walk a habit: 20 minutes outside, a 5-minute mini version, if-then cues and steps. Track your walking streak free in ${BRAND_NAME}.`,
       intro: "A daily walk is the gentlest way to move more, clear your head and get daylight. It needs no gear and no gym — only a moment in the day that reliably comes. Tie it to something you already do, and keep the phone in your pocket.",
       frequency: "Every day",
       cues: ["After lunch, I walk for 20 minutes", "When I finish work, I walk around the block before going home", "After dinner, I take a short walk"],
@@ -109,7 +110,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка ежедневной прогулки",
       metaTitle: "Трекер прогулок — 20 минут в день, бесплатный шаблон",
-      metaDescription: "Как сделать ежедневную прогулку привычкой: 20 минут на улице, мини-версия на 5 минут, планы «если — то» и шаги. Серия прогулок бесплатно в Streakly.",
+      metaDescription: `Как сделать ежедневную прогулку привычкой: 20 минут на улице, мини-версия на 5 минут, планы «если — то» и шаги. Серия прогулок бесплатно в ${BRAND_NAME}.`,
       intro: "Ежедневная прогулка — самый мягкий способ больше двигаться, проветрить голову и получить дневной свет. Не нужно ни снаряжения, ни зала — только момент в дне, который точно наступит. Привяжите прогулку к тому, что вы и так делаете, а телефон оставьте в кармане.",
       frequency: "Каждый день",
       cues: ["После обеда гуляю 20 минут", "Когда заканчиваю работу — круг по району перед домом", "После ужина — короткая прогулка"],
@@ -125,8 +126,8 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Workout habit",
       metaTitle: "Workout Habit Tracker — 3 Times a Week, Free Template",
-      metaDescription: "Build a workout habit that survives busy weeks: 3 times a week, a 10-push-up mini version, if-then cues and steps. Track it free in Streakly.",
-      intro: "A workout habit fails less from lack of motivation than from an all-or-nothing plan. Three sessions a week with room for a short version on hard days beats an ambitious plan you drop in week two. Streakly counts weekly habits in weeks, so a rest day never breaks the streak.",
+      metaDescription: `Build a workout habit that survives busy weeks: 3 times a week, a 10-push-up mini version, if-then cues and steps. Track it free in ${BRAND_NAME}.`,
+      intro: `A workout habit fails less from lack of motivation than from an all-or-nothing plan. Three sessions a week with room for a short version on hard days beats an ambitious plan you drop in week two. ${BRAND_NAME} counts weekly habits in weeks, so a rest day never breaks the streak.`,
       frequency: "3 times a week",
       cues: ["After work, I change into training clothes", "On Monday, Wednesday and Friday mornings, I train before breakfast", "When I put the kids to bed, I do a home workout"],
       mini: "Ten push-ups or a 10-minute session — it counts and keeps the week alive.",
@@ -139,8 +140,8 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка тренироваться",
       metaTitle: "Трекер тренировок — 3 раза в неделю, бесплатный шаблон",
-      metaDescription: "Как выработать привычку тренироваться, которая переживёт загруженные недели: 3 раза в неделю, мини-версия из 10 отжиманий, планы и шаги. Бесплатно в Streakly.",
-      intro: "Привычка тренироваться ломается не столько из-за мотивации, сколько из-за плана «всё или ничего». Три тренировки в неделю с запасом на короткую версию в тяжёлый день лучше амбициозного плана, который бросают на второй неделе. Streakly считает такие привычки неделями, поэтому день отдыха не прерывает серию.",
+      metaDescription: `Как выработать привычку тренироваться, которая переживёт загруженные недели: 3 раза в неделю, мини-версия из 10 отжиманий, планы и шаги. Бесплатно в ${BRAND_NAME}.`,
+      intro: `Привычка тренироваться ломается не столько из-за мотивации, сколько из-за плана «всё или ничего». Три тренировки в неделю с запасом на короткую версию в тяжёлый день лучше амбициозного плана, который бросают на второй неделе. ${BRAND_NAME} считает такие привычки неделями, поэтому день отдыха не прерывает серию.`,
       frequency: "3 раза в неделю",
       cues: ["После работы переодеваюсь в спортивную форму", "В понедельник, среду и пятницу утром тренируюсь до завтрака", "Когда укладываю детей — домашняя тренировка"],
       mini: "Десять отжиманий или 10-минутная тренировка — засчитывается и сохраняет неделю.",
@@ -155,7 +156,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Meditation habit",
       metaTitle: "Meditation Habit Tracker — 10 Minutes a Day, Free Template",
-      metaDescription: "Start a daily meditation habit: 10 minutes after waking up, a 1-minute mini version, if-then cues and steps. Track your meditation streak free in Streakly.",
+      metaDescription: `Start a daily meditation habit: 10 minutes after waking up, a 1-minute mini version, if-then cues and steps. Track your meditation streak free in ${BRAND_NAME}.`,
       intro: "Meditation is easy to begin and hard to keep, because the benefit is quiet and the excuse is loud. Attach it to the first minutes of the day, when nothing else has started, and make it so short you can't say no. You can always sit longer.",
       frequency: "Every day",
       cues: ["Right after waking up, I sit for 10 minutes", "After brushing my teeth in the evening, I meditate", "When I sit down at my desk, I take 3 slow breaths first"],
@@ -169,7 +170,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка медитировать",
       metaTitle: "Трекер медитаций — 10 минут в день, бесплатный шаблон",
-      metaDescription: "Как начать медитировать каждый день: 10 минут после пробуждения, мини-версия на 1 минуту, планы «если — то» и шаги. Серия медитаций бесплатно в Streakly.",
+      metaDescription: `Как начать медитировать каждый день: 10 минут после пробуждения, мини-версия на 1 минуту, планы «если — то» и шаги. Серия медитаций бесплатно в ${BRAND_NAME}.`,
       intro: "Медитацию легко начать и трудно продолжать: польза тихая, а отговорки громкие. Привяжите её к первым минутам дня, когда ничего ещё не началось, и сделайте настолько короткой, что отказаться невозможно. Посидеть дольше можно всегда.",
       frequency: "Каждый день",
       cues: ["Сразу после пробуждения сажусь на 10 минут", "Вечером, после чистки зубов, — медитация", "Когда сажусь за рабочий стол, сначала делаю 3 медленных вдоха"],
@@ -185,7 +186,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Sleep schedule habit",
       metaTitle: "Sleep Schedule Habit Tracker — In Bed on Time, Free Template",
-      metaDescription: "Build a consistent sleep schedule: in bed by 23:00, screens off earlier, a mini version, if-then cues and steps. Track your bedtime streak free in Streakly.",
+      metaDescription: `Build a consistent sleep schedule: in bed by 23:00, screens off earlier, a mini version, if-then cues and steps. Track your bedtime streak free in ${BRAND_NAME}.`,
       intro: "A regular bedtime is a habit about the evening, not the night: what you do in the hour before decides when you actually sleep. Track the part you control — screens off and lights out at a set time — and let the rest follow.",
       frequency: "Every day",
       cues: ["At 22:30, I put my phone on the charger outside the bedroom", "When the dishwasher is on, I start getting ready for bed", "After my evening shower, I don't open the laptop"],
@@ -199,7 +200,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка ложиться вовремя",
       metaTitle: "Трекер сна — ложиться вовремя, бесплатный шаблон режима",
-      metaDescription: "Как наладить режим сна: в кровати до 23:00, экраны выключать раньше, мини-версия, планы «если — то» и шаги. Серия режима сна бесплатно в Streakly.",
+      metaDescription: `Как наладить режим сна: в кровати до 23:00, экраны выключать раньше, мини-версия, планы «если — то» и шаги. Серия режима сна бесплатно в ${BRAND_NAME}.`,
       intro: "Режим сна — это привычка про вечер, а не про ночь: то, что вы делаете за час до сна, решает, когда вы на самом деле уснёте. Отслеживайте то, что под вашим контролем, — выключить экраны и погасить свет в заданное время, — а остальное подтянется.",
       frequency: "Каждый день",
       cues: ["В 22:30 ставлю телефон на зарядку вне спальни", "Когда включаю посудомойку — начинаю готовиться ко сну", "После вечернего душа не открываю ноутбук"],
@@ -215,7 +216,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Learn a language habit",
       metaTitle: "Language Learning Habit Tracker — 15 Minutes a Day, Free",
-      metaDescription: "Make language learning a daily habit: 15 minutes, 5 days a week, a 5-word mini version, if-then cues and steps. Track it free in Streakly.",
+      metaDescription: `Make language learning a daily habit: 15 minutes, 5 days a week, a 5-word mini version, if-then cues and steps. Track it free in ${BRAND_NAME}.`,
       intro: "Languages reward frequency over intensity: fifteen minutes on most days beats a two-hour session once a week. Fix the time, keep the material ready, and let a five-word version save the days when there's no energy for more.",
       frequency: "5 times a week",
       cues: ["After my morning coffee, I practise for 15 minutes", "On the commute, I listen to a lesson", "Before opening social media, I review 5 new words"],
@@ -229,7 +230,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка учить язык",
       metaTitle: "Трекер изучения языка — 15 минут в день, бесплатный шаблон",
-      metaDescription: "Как сделать изучение языка ежедневной привычкой: 15 минут, 5 раз в неделю, мини-версия на 5 слов, планы и шаги. Бесплатно в Streakly.",
+      metaDescription: `Как сделать изучение языка ежедневной привычкой: 15 минут, 5 раз в неделю, мини-версия на 5 слов, планы и шаги. Бесплатно в ${BRAND_NAME}.`,
       intro: "В языках регулярность важнее интенсивности: пятнадцать минут почти каждый день лучше двухчасового занятия раз в неделю. Закрепите время, держите материалы под рукой, а версия на пять слов спасёт дни, когда сил больше нет.",
       frequency: "5 раз в неделю",
       cues: ["После утреннего кофе занимаюсь 15 минут", "В дороге слушаю урок", "Перед тем как открыть соцсети, повторяю 5 новых слов"],
@@ -245,7 +246,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     en: {
       title: "Journaling habit",
       metaTitle: "Journaling Habit Tracker — Three Lines a Day, Free Template",
-      metaDescription: "Start a journaling habit you'll keep: three lines a day, a 1-line mini version, if-then cues and prompts. Track your journaling streak free in Streakly.",
+      metaDescription: `Start a journaling habit you'll keep: three lines a day, a 1-line mini version, if-then cues and prompts. Track your journaling streak free in ${BRAND_NAME}.`,
       intro: "Journaling doesn't need pages. Three honest lines a day — what happened, what you felt, what you'll do tomorrow — are enough to notice patterns over a month. Keep it short and keep it at the same moment.",
       frequency: "Every day",
       cues: ["Before bed, I write three lines", "When I close my laptop for the day, I write what went well", "With my morning coffee, I write one intention for the day"],
@@ -259,7 +260,7 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     ru: {
       title: "Привычка вести дневник",
       metaTitle: "Трекер дневника — три строки в день, бесплатный шаблон",
-      metaDescription: "Как начать вести дневник и не бросить: три строки в день, мини-версия в одну строку, планы «если — то» и подсказки. Серия дневника бесплатно в Streakly.",
+      metaDescription: `Как начать вести дневник и не бросить: три строки в день, мини-версия в одну строку, планы «если — то» и подсказки. Серия дневника бесплатно в ${BRAND_NAME}.`,
       intro: "Дневнику не нужны страницы. Три честные строки в день — что произошло, что вы чувствовали, что сделаете завтра — достаточно, чтобы за месяц заметить закономерности. Пишите коротко и в одно и то же время.",
       frequency: "Каждый день",
       cues: ["Перед сном пишу три строки", "Когда закрываю ноутбук в конце дня — пишу, что получилось", "За утренним кофе пишу одно намерение на день"],

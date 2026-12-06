@@ -1,3 +1,4 @@
+import { DayCharacter } from "@/components/day-character"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense, type CSSProperties } from "react"
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A Streakly Lab experiment: the question, how it works, an honest note on what
+ * A Lab experiment: the question, how it works, an honest note on what
  * a month can tell you, and — for a participant — tonight, the nights so far
  * and, after the season, the result and a decision. The analysis is
  * pre-registered in lib/lab.ts; the season is the one stored when you joined.
@@ -58,7 +59,7 @@ export default async function LabPage({ params }: Props) {
       <SiteHeader />
       <main id="main" className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-10 px-4 py-10 sm:py-14">
         <header className="grid gap-3">
-          <h1 className="font-brand text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
+          <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
           <p className="text-sm text-muted-foreground tabular-nums">
             {c.dates}
             <Suspense fallback={null}>
@@ -133,14 +134,14 @@ async function Members({ slug, t }: { slug: string; t: T["t"] }) {
   return <> · {t.lab.members(view?.members ?? 0)}</>
 }
 
-/** "As usual" is a plain cell, the change is the same cell hatched — texture, not a second color. */
+/** "As usual" is a plain neutral cell; the change is the same cell hatched in clay — texture first (it reads without color), clay second. Neither outcome looks "right". */
 function NightCell({ condition, className, faint }: { condition: "A" | "B"; className?: string; faint?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
         "inline-block shrink-0 rounded-[3px]",
-        condition === "A" ? "bg-heat-2" : "cell-hatch bg-done-soft text-done",
+        condition === "A" ? "bg-muted-foreground/45" : "cell-hatch bg-change/15 text-change",
         faint && "opacity-35",
         className
       )}
@@ -233,6 +234,8 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
 
   return (
     <div className="grid gap-4">
+      <div className="flex items-start gap-3">
+      <DayCharacter pose="lab" size={40} className="mt-0.5" />
       <div className="grid gap-1">
         <p className="font-medium">
           {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${c.tonight[tonight.condition]}` : l.seasonOver}
@@ -244,6 +247,7 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
           </p>
         )}
         {!open && elapsed > 0 && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
+      </div>
       </div>
 
       {!me.remindersOn && !open && (
@@ -329,7 +333,9 @@ function Result({ protocol, c, p, me, data, t, locale }: { protocol: AnyProtocol
   return (
     <section aria-labelledby="result" className="grid gap-2 border-t pt-4">
       <RevealSeen slug={p.slug} />
-      <h2 id="result" className="font-medium">
+      <h2 id="result" className="flex items-center gap-2 font-medium">
+        {/* the same pose whatever the outcome */}
+        <DayCharacter pose="lab" size={28} />
         {l.resultTitle}
       </h2>
       {r.level === "notEnough" ? (

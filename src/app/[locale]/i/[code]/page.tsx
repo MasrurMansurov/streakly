@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { FlameIcon } from "lucide-react"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
@@ -20,6 +19,7 @@ import { cn } from "@/lib/utils"
 
 import { AcceptInviteButton } from "./accept-button"
 import { initials } from "@/lib/initials"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Props = { params: Promise<{ code: string }> }
 
@@ -87,7 +87,7 @@ async function Invite({ params }: Props) {
             <span className="block font-medium break-words">{invite.habit_name}</span>
             {invite.habit_checkins_30 !== null && (
               <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                <FlameIcon className="size-3.5 text-streak" aria-hidden /> {t.invite.recent(invite.habit_checkins_30)}
+                <StreakGlyph className="size-3.5 text-streak" aria-hidden /> {t.invite.recent(invite.habit_checkins_30)}
               </span>
             )}
           </span>

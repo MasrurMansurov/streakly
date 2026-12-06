@@ -3,13 +3,13 @@
  * A user with one daily habit done every day scores 90; four such habits — 180.
  */
 export const RANKS = [
-  { key: "newcomer", min: 0, text: "text-zinc-500 dark:text-zinc-400", dot: "bg-zinc-400" },
-  { key: "apprentice", min: 20, text: "text-emerald-700 dark:text-emerald-400", dot: "bg-emerald-500" },
-  { key: "practitioner", min: 50, text: "text-teal-700 dark:text-teal-400", dot: "bg-teal-500" },
-  { key: "expert", min: 90, text: "text-sky-700 dark:text-sky-400", dot: "bg-sky-500" },
-  { key: "master", min: 140, text: "text-violet-700 dark:text-violet-400", dot: "bg-violet-500" },
-  { key: "grandmaster", min: 200, text: "text-orange-700 dark:text-orange-400", dot: "bg-orange-500" },
-  { key: "legend", min: 280, text: "text-rose-700 dark:text-rose-400", dot: "bg-rose-500" },
+  { key: "newcomer", min: 0, text: "text-muted-foreground", dot: "bg-habit-slate" },
+  { key: "apprentice", min: 20, text: "text-habit-emerald-ink", dot: "bg-habit-emerald" },
+  { key: "practitioner", min: 50, text: "text-habit-sky-ink", dot: "bg-habit-sky" },
+  { key: "expert", min: 90, text: "text-habit-violet-ink", dot: "bg-habit-violet" },
+  { key: "master", min: 140, text: "text-habit-amber-ink", dot: "bg-habit-amber" },
+  { key: "grandmaster", min: 200, text: "text-habit-rose-ink", dot: "bg-habit-rose" },
+  { key: "legend", min: 280, text: "text-foreground", dot: "bg-foreground" },
 ] as const
 
 export type Rank = (typeof RANKS)[number]

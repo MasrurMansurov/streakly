@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { EraserIcon, PrinterIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -9,8 +10,8 @@ import { intlLocale } from "@/i18n";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
-/** Five distinct colors, best → worst (readable in print too). */
-const COLORS = ["#10b981", "#84cc16", "#facc15", "#fb923c", "#ef4444"] as const;
+/** Five distinct muted colors, best → worst: moss → ochre → clay (Daylab palette; readable in print, no alarm red). */
+const COLORS = ["#367341", "#7a9a4c", "#c9a24a", "#c27a4a", "#a14c32"] as const;
 
 const store = {
   read<T>(key: string, fallback: T): T {
@@ -120,7 +121,7 @@ export function YearInPixels({ initialYear }: { initialYear: number }) {
             </span>
             {/* on paper the credit sits up here, so the sheet stays on one page */}
             <span className="hidden text-[10px] text-zinc-400 print:inline">
-              streakly · year in pixels
+              {BRAND_SLUG} · year in pixels
             </span>
           </div>
           {/* on paper: the legend goes to the right of the grid (landscape has room; below it would spill onto page 2) */}
@@ -197,7 +198,7 @@ export function YearInPixels({ initialYear }: { initialYear: number }) {
                 </li>
               ))}
               <li className="ml-auto text-zinc-400 print:hidden">
-                streakly · year in pixels
+                {BRAND_SLUG} · year in pixels
               </li>
             </ul>
           </div>

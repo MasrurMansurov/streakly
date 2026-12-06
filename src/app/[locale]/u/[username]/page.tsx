@@ -1,4 +1,3 @@
-import { FlameIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
@@ -22,6 +21,7 @@ import { habitColor } from "@/lib/habit-colors"
 import { bridgesFor, habitStreak } from "@/lib/streaks"
 import { indexableMetadata, NOINDEX, SITE_URL } from "@/lib/seo"
 import { cn } from "@/lib/utils"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Props = { params: Promise<{ username: string }> }
 
@@ -179,7 +179,7 @@ async function PublicProfile({ params }: Props) {
                   </div>
                 </div>
                 <span className={cn("inline-flex shrink-0 items-center gap-1 text-sm font-medium", streaks[i].current > 0 && color.text)}>
-                  <FlameIcon className="size-4" /> {t.habit.streak(streaks[i].current, streaks[i].unit)}
+                  <StreakGlyph empty={streaks[i].current === 0} className="size-4" /> {t.habit.streak(streaks[i].current, streaks[i].unit)}
                 </span>
               </Card>
             )

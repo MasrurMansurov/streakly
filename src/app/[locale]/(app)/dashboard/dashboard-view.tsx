@@ -1,5 +1,6 @@
 "use client"
 
+import { DayCharacter } from "@/components/day-character"
 import {
   BellRingIcon,
   ChevronRightIcon,
@@ -387,11 +388,11 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
               <>
                 {t.dashboard.allDone}
                 {/* a quiet "done": confetti is kept for streak milestones */}
-                <CircleCheckIcon
-                  key={celebration}
-                  aria-hidden
-                  className={cn("size-7 text-done", celebration > 0 && "motion-safe:animate-pop")}
-                />
+                <span key={celebration} className={cn("inline-flex", celebration > 0 && "motion-safe:animate-pop")}>
+                  <DayCharacter pose="done" size={30} />
+                  {/* without the character (switched off): the quiet check stays */}
+                  <CircleCheckIcon aria-hidden className="day-character-fallback size-7 text-done" />
+                </span>
               </>
             ) : (
               t.dashboard.leftToday(leftToday)
@@ -432,9 +433,12 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
       {habits.length === 0 ? (
         <>
           <Card className="gap-5 px-4 py-6 sm:px-6">
-            <div className="grid gap-1">
+            <div className="flex items-start gap-3">
+              <DayCharacter pose="open" size={40} className="mt-0.5" />
+              <div className="grid gap-1">
               <h2 className="font-medium">{t.templates.title}</h2>
               <p className="max-w-md text-sm text-muted-foreground">{t.templates.subtitle}</p>
+              </div>
             </div>
             <HabitTemplates />
             <div>

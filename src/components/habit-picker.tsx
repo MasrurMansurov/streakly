@@ -32,7 +32,7 @@ export function HabitPicker({
             onClick={() => onChange(h.id)}
             className={cn(
               "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition outline-none",
-              "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+              "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
               selected && "border-foreground/40 bg-muted font-medium"
             )}
           >

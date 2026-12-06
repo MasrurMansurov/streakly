@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-// The landing page is for people who don't have Streakly yet.
+// The landing page is for people who don't have Daylab yet.
 
 test("signed in: the site and the logo open Today; ?home still shows the landing page", async ({ page }) => {
   await page.goto("/login")
@@ -18,10 +18,10 @@ test("signed in: the site and the logo open Today; ?home still shows the landing
 
   // the logo inside the app goes straight to Today
   await page.goto("/en/progress")
-  await page.getByRole("link", { name: "Streakly" }).first().click()
+  await page.getByRole("link", { name: "Daylab" }).first().click()
   await expect(page).toHaveURL(/\/en\/dashboard$/)
 
-  // "About Streakly" opens the landing page on purpose
+  // "About Daylab" opens the landing page on purpose
   await page.goto("/en?home")
   await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
 })
@@ -44,22 +44,22 @@ test("landing: honest rules instead of a comparison, one closing action", async 
   await page.goto("/en")
   await expect(page.getByText("Typical tracker")).toHaveCount(0)
   await expect(page.getByText(/Often limited to 3/)).toHaveCount(0)
-  await expect(page.getByRole("heading", { level: 2, name: "What Streakly does, and what it doesn't" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2, name: "What Daylab does, and what it doesn't" })).toBeVisible()
   // the rules carry their conditions
   await expect(page.getByText(/Two misses in a row end the streak/)).toBeVisible()
 
-  const closing = page.getByRole("region", { name: "Who builds Streakly" })
+  const closing = page.getByRole("region", { name: "Who builds Daylab" })
   await expect(closing.getByRole("button", { name: "Try without signing up" })).toHaveCount(1)
   await expect(closing.getByRole("link", { name: "Report a bug or idea" })).toHaveAttribute("href", /github\.com\/MasrurMansurov\/streakly\/issues\/new$/)
   await expect(closing.getByRole("link", { name: "Or create an account right away" })).toHaveAttribute("href", "/en/login?signup=1")
 
   await page.goto("/ru")
-  await expect(page.getByRole("region", { name: "Кто делает Streakly" }).getByText("Масрур Мансуров")).toBeVisible()
+  await expect(page.getByRole("region", { name: "Кто делает Daylab" }).getByText("Масрур Мансуров")).toBeVisible()
 })
 
 test("the closing demo button starts the demo; a guest on the site gets a way back", async ({ page }) => {
   await page.goto("/en")
-  await page.getByRole("region", { name: "Who builds Streakly" }).getByRole("button", { name: "Try without signing up" }).click()
+  await page.getByRole("region", { name: "Who builds Daylab" }).getByRole("button", { name: "Try without signing up" }).click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
 
   // a demo guest is not redirected away from the landing page — and sees it as a visitor

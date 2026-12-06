@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import { connection } from "next/server"
 
@@ -7,13 +8,13 @@ import { addDays, todayIn, weekdayMon0 } from "@/lib/dates"
 import { OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 
-export const alt = "Habit streaks on Streakly"
+export const alt = `Habit streaks on ${BRAND_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
 const WEEKS = 16
 
-const SHADES = ["#27272a", "#064e3b", "#047857", "#10b981", "#6ee7b7"]
+const SHADES = ["#23211d", "#28422c", "#396741", "#7fc489", "#7fc489"]
 
 export default async function Image({ params }: { params: Promise<{ username: string; locale: string }> }) {
   const { username, locale: rawLocale } = await params
@@ -23,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const data = await getPublicProfile(username.toLowerCase())
   const today = todayIn("UTC")
 
-  const name = data ? data.profile.display_name || `@${data.profile.username}` : "Streakly"
+  const name = data ? data.profile.display_name || `@${data.profile.username}` : BRAND_NAME
   const habits = data?.habits ?? []
   const logs = data?.logs ?? []
 
@@ -49,23 +50,23 @@ export default async function Image({ params }: { params: Promise<{ username: st
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#110f0c",
+          color: "#f2f0ec",
           fontFamily: OG_TEXT,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a1a1aa" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
           <img src={LOGO} width={48} height={48} alt="" />
-          Streakly
+          {BRAND_NAME}
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2 }}>{name}</div>
-            <div style={{ display: "flex", gap: 32, fontSize: 30, color: "#a1a1aa" }}>
+            <div style={{ display: "flex", gap: 32, fontSize: 30, color: "#a8a49c" }}>
               <span>{t.publicProfile.habits}: {habits.length}</span>
               <span>{t.publicProfile.checkIns}: {logs.length}</span>
-              <span style={{ color: "#34d399" }}>{t.publicProfile.bestStreak}: {t.habit.streak(best, "day")}</span>
+              <span style={{ color: "#7fc489" }}>{t.publicProfile.bestStreak}: {t.habit.streak(best, "day")}</span>
             </div>
           </div>
 

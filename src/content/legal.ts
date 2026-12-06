@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../lib/brand"
 import type { Locale } from "@/i18n"
 
 export type LegalDoc = {
@@ -15,7 +16,7 @@ const privacy: Record<Locale, LegalDoc> = {
     title: "Privacy Policy",
     updated: "Last updated",
     intro:
-      "Streakly is a free habit tracker built and run by Masrur Mansurov as a personal project. This policy explains what data the app stores, why, who processes it and how you stay in control of it. We don't sell your data and we don't show ads.",
+      `${BRAND_NAME} is a free habit tracker built and run by Masrur Mansurov as a personal project. This policy explains what data the app stores, why, who processes it and how you stay in control of it. We don't sell your data and we don't show ads.`,
     sections: [
       {
         heading: "What we collect",
@@ -24,7 +25,7 @@ const privacy: Record<Locale, LegalDoc> = {
           "Profile: username, display name, bio, profile photo and whether your profile is public.",
           "Your activity: habits, check-ins, notes on check-ins and the people you follow. Every change to a check-in (made, made as the mini version, taken back, and whether it came from the app, a notification or steps) is kept as a log; only you see it, and it is in your JSON export.",
           "How you feel: the mood and energy ratings (1–5) you give a day. Only you see them; they are used to compare days with and without a habit.",
-          "Experiments (Streakly Lab), if you join one: which experiment, each run's season dates, the random layout of your nights, your optional \"did it happen?\" answers and your decision afterwards (keep, drop or run it again). Only you see them; your result is worked out from them and your ratings.",
+          "Experiments (Lab), if you join one: which experiment, each run's season dates, the random layout of your nights, your optional \"did it happen?\" answers and your decision afterwards (keep, drop or run it again). Only you see them; your result is worked out from them and your ratings.",
           "Profile rewards: the occasional banner or accent color you receive after a check-in, and the day you got it.",
           "Pacts and challenges: who you invite, which habit you commit and your check-in days for it. Proof photos and notes you add to a pact check-in.",
           "Reminders: the time, time zone and language you choose, and the push subscription your browser creates when you turn reminders on.",
@@ -84,7 +85,7 @@ const privacy: Record<Locale, LegalDoc> = {
       },
       {
         heading: "Children",
-        paragraphs: ["Streakly is not intended for children under 16. If you believe a child has created an account, contact us and we'll delete it."],
+        paragraphs: [`${BRAND_NAME} is not intended for children under 16. If you believe a child has created an account, contact us and we'll delete it.`],
       },
       {
         heading: "Changes and contact",
@@ -98,7 +99,7 @@ const privacy: Record<Locale, LegalDoc> = {
     title: "Политика конфиденциальности",
     updated: "Обновлено",
     intro:
-      "Streakly — бесплатный трекер привычек, личный проект Масрура Мансурова. Здесь описано, какие данные хранит приложение, зачем, кто их обрабатывает и как вы ими управляете. Мы не продаём данные и не показываем рекламу.",
+      `${BRAND_NAME} — бесплатный трекер привычек, личный проект Масрура Мансурова. Здесь описано, какие данные хранит приложение, зачем, кто их обрабатывает и как вы ими управляете. Мы не продаём данные и не показываем рекламу.`,
     sections: [
       {
         heading: "Какие данные мы собираем",
@@ -107,7 +108,7 @@ const privacy: Record<Locale, LegalDoc> = {
           "Профиль: имя пользователя, отображаемое имя, описание, фото и настройка публичности.",
           "Ваша активность: привычки, отметки, заметки к отметкам и люди, на которых вы подписаны. Каждое изменение отметки (поставлена, поставлена мини-версией, снята, и откуда — из приложения, уведомления или шагов) хранится как журнал; его видите только вы, и он входит в экспорт JSON.",
           "Самочувствие: оценки настроения и энергии (1–5), которые вы ставите дню. Их видите только вы; они нужны, чтобы сравнить дни с привычкой и без неё.",
-          "Опыты (Streakly Lab), если вы участвуете: какой опыт, даты сезона каждого прогона, случайная раскладка ваших ночей, необязательные ответы «получилось» и ваше решение после (оставить, бросить или повторить). Их видите только вы; по ним и вашим оценкам считается ваш результат.",
+          "Опыты (Lab), если вы участвуете: какой опыт, даты сезона каждого прогона, случайная раскладка ваших ночей, необязательные ответы «получилось» и ваше решение после (оставить, бросить или повторить). Их видите только вы; по ним и вашим оценкам считается ваш результат.",
           "Награды профиля: баннер или цвет акцента, который изредка приходит после отметки, и день, когда он пришёл.",
           "Пакты и челленджи: кого вы приглашаете, какую привычку выбрали и дни отметок по ней. Фото и заметки-доказательства, которые вы прикладываете к отметке в пакте.",
           "Напоминания: выбранные время, часовой пояс и язык, а также push-подписка, которую создаёт браузер при включении напоминаний.",
@@ -167,7 +168,7 @@ const privacy: Record<Locale, LegalDoc> = {
       },
       {
         heading: "Дети",
-        paragraphs: ["Streakly не предназначен для детей младше 16 лет. Если ребёнок создал аккаунт, напишите нам — мы его удалим."],
+        paragraphs: [`${BRAND_NAME} не предназначен для детей младше 16 лет. Если ребёнок создал аккаунт, напишите нам — мы его удалим.`],
       },
       {
         heading: "Изменения и связь",
@@ -184,12 +185,12 @@ const terms: Record<Locale, LegalDoc> = {
     title: "Terms of Use",
     updated: "Last updated",
     intro:
-      "These terms apply when you use Streakly. By creating an account you agree to them. In short: it's a free personal project, use it fairly, your data is yours.",
+      `These terms apply when you use ${BRAND_NAME}. By creating an account you agree to them. In short: it's a free personal project, use it fairly, your data is yours.`,
     sections: [
       {
         heading: "The service",
         paragraphs: [
-          "Streakly is provided free of charge by Masrur Mansurov. Features may change, and the service may be paused or discontinued; if it is shut down we'll give reasonable notice so you can export your data.",
+          `${BRAND_NAME} is provided free of charge by Masrur Mansurov. Features may change, and the service may be paused or discontinued; if it is shut down we'll give reasonable notice so you can export your data.`,
         ],
       },
       {
@@ -218,13 +219,13 @@ const terms: Record<Locale, LegalDoc> = {
       {
         heading: "Source code and brand",
         paragraphs: [
-          "The app's source code is open under the MIT License. The Streakly name and logo identify this service; please don't present a copy as the official Streakly.",
+          `The app's source code is open under the MIT License. The ${BRAND_NAME} name and logo identify this service; please don't present a copy as the official ${BRAND_NAME}.`,
         ],
       },
       {
         heading: "No warranty, limited liability",
         paragraphs: [
-          "The service is provided \"as is\" without warranties of any kind. To the extent permitted by law, we're not liable for lost data, missed reminders or indirect damages. Streakly is a motivation tool, not medical or psychological advice.",
+          `The service is provided "as is" without warranties of any kind. To the extent permitted by law, we're not liable for lost data, missed reminders or indirect damages. ${BRAND_NAME} is a motivation tool, not medical or psychological advice.`,
         ],
       },
       {
@@ -243,12 +244,12 @@ const terms: Record<Locale, LegalDoc> = {
     title: "Условия использования",
     updated: "Обновлено",
     intro:
-      "Эти условия действуют, когда вы пользуетесь Streakly. Создавая аккаунт, вы их принимаете. Коротко: это бесплатный личный проект, пользуйтесь честно, ваши данные принадлежат вам.",
+      `Эти условия действуют, когда вы пользуетесь ${BRAND_NAME}. Создавая аккаунт, вы их принимаете. Коротко: это бесплатный личный проект, пользуйтесь честно, ваши данные принадлежат вам.`,
     sections: [
       {
         heading: "Сервис",
         paragraphs: [
-          "Streakly предоставляется бесплатно Масруром Мансуровым. Функции могут меняться, работа сервиса может быть приостановлена или прекращена; о закрытии мы заранее предупредим, чтобы вы успели выгрузить данные.",
+          `${BRAND_NAME} предоставляется бесплатно Масруром Мансуровым. Функции могут меняться, работа сервиса может быть приостановлена или прекращена; о закрытии мы заранее предупредим, чтобы вы успели выгрузить данные.`,
         ],
       },
       {
@@ -277,13 +278,13 @@ const terms: Record<Locale, LegalDoc> = {
       {
         heading: "Исходный код и бренд",
         paragraphs: [
-          "Исходный код приложения открыт по лицензии MIT. Название и логотип Streakly обозначают этот сервис; пожалуйста, не выдавайте копию за официальный Streakly.",
+          `Исходный код приложения открыт по лицензии MIT. Название и логотип ${BRAND_NAME} обозначают этот сервис; пожалуйста, не выдавайте копию за официальный ${BRAND_NAME}.`,
         ],
       },
       {
         heading: "Без гарантий, ограничение ответственности",
         paragraphs: [
-          "Сервис предоставляется «как есть», без каких-либо гарантий. В пределах, допустимых законом, мы не отвечаем за потерю данных, пропущенные напоминания и косвенный ущерб. Streakly — инструмент мотивации, а не медицинская или психологическая консультация.",
+          `Сервис предоставляется «как есть», без каких-либо гарантий. В пределах, допустимых законом, мы не отвечаем за потерю данных, пропущенные напоминания и косвенный ущерб. ${BRAND_NAME} — инструмент мотивации, а не медицинская или психологическая консультация.`,
         ],
       },
       {

@@ -1,19 +1,20 @@
-import { CheckIcon, FlameIcon, FootprintsIcon, RotateCcwIcon, type LucideIcon } from "lucide-react"
+import { CheckIcon, FootprintsIcon, RotateCcwIcon, type LucideIcon } from "lucide-react"
 
 import type { AchievementId } from "@/lib/achievements"
 import { cn } from "@/lib/utils"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Style = {
   /** big number on the medal (or null for an icon-only medal) */
   value: string | null
-  icon: LucideIcon
+  icon: LucideIcon | typeof StreakGlyph
 }
 
 const STYLES: Record<AchievementId, Style> = {
   first_checkin: { value: null, icon: FootprintsIcon },
-  streak_7: { value: "7", icon: FlameIcon },
-  streak_30: { value: "30", icon: FlameIcon },
-  streak_100: { value: "100", icon: FlameIcon },
+  streak_7: { value: "7", icon: StreakGlyph },
+  streak_30: { value: "30", icon: StreakGlyph },
+  streak_100: { value: "100", icon: StreakGlyph },
   checkins_100: { value: "100", icon: CheckIcon },
   checkins_500: { value: "500", icon: CheckIcon },
   comeback: { value: null, icon: RotateCcwIcon },
@@ -44,7 +45,7 @@ export function AchievementBadge({ id, earned = true, size = 56, className }: Pr
     >
       {s.value ? (
         <>
-          <span className="font-brand leading-none font-semibold tabular-nums" style={{ fontSize: size * (long ? 0.24 : 0.32) }}>
+          <span className="font-data leading-none font-semibold tabular-nums" style={{ fontSize: size * (long ? 0.24 : 0.32) }}>
             {s.value}
           </span>
           <Icon className="mt-[5%] opacity-70" style={{ width: size * 0.18, height: size * 0.18 }} strokeWidth={2.25} />

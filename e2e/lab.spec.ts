@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-// Streakly Lab, the January pilot: the page, joining, the Today line, leaving.
+// Lab, the January pilot: the page, joining, the Today line, leaving.
 // The season has dates; the test doesn't assume any — it reads today where the tests run.
 
 const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }

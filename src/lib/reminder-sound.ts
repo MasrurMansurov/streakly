@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Streakly's own reminder chime. A web page can't attach a sound to a system
- * notification (the OS decides that), so an open Streakly tab plays this when
+ * Daylab's own reminder chime. A web page can't attach a sound to a system
+ * notification (the OS decides that), so an open Daylab tab plays this when
  * a reminder arrives. Generated with Web Audio — no audio file to load.
  * Per device; on by default.
  */

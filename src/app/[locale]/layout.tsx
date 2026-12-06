@@ -3,9 +3,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { ServiceWorkerRegister } from "@/components/sw-register"
 import type { Metadata, Viewport } from "next"
-import { Onest, Unbounded } from "next/font/google"
+import { Martian_Mono, Onest, Unbounded } from "next/font/google"
 import { notFound } from "next/navigation"
 
+import { CharacterPref } from "@/components/character-pref"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AttributionCapture } from "@/components/attribution"
 import { DayRollover } from "@/components/day-rollover"
@@ -18,13 +19,16 @@ import { getDictionary, isLocale, locales } from "@/i18n"
 import { I18nProvider } from "@/i18n/client"
 import { getT } from "@/i18n/server"
 
+import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand"
 import { SITE_URL } from "@/lib/seo"
 import "../globals.css"
 
-// Onest for all text; Unbounded only draws the "streakly" wordmark (one weight, Latin)
+// Onest for all text (drawn for Latin and Cyrillic, tabular figures)
 const onest = Onest({ variable: "--font-sans", subsets: ["latin", "cyrillic"] })
-// the brand face: the logo and the landing page's headings (Cyrillic too — Russian H1)
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin", "cyrillic"], weight: ["600"] })
+// Martian Mono for numbers, dates and Lab data: fixed-width digits, a quiet "lab notebook" voice
+const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin", "cyrillic"] })
+// Unbounded draws only the "daylab" wordmark (one weight, Latin)
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["600"] })
 
 /** Prerender every page once per language. */
 export function generateStaticParams() {
@@ -35,13 +39,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getT()
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t.meta.title, template: "%s · Streakly" },
+    title: { default: t.meta.title, template: `%s · ${BRAND_NAME}` },
     description: t.meta.description,
-    applicationName: "Streakly",
-    appleWebApp: { capable: true, title: "Streakly", statusBarStyle: "default" },
+    applicationName: BRAND_NAME,
+    appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: "default" },
     // no alternates here: each public page declares its own canonical + hreflang (lib/seo.ts);
     // a layout-wide map pointed every page's language versions at the landing page
-    openGraph: { siteName: "Streakly", type: "website", locale: locale === "ru" ? "ru_RU" : "en_US" },
+    openGraph: { siteName: BRAND_NAME, type: "website", locale: locale === "ru" ? "ru_RU" : "en_US" },
     twitter: { card: "summary_large_image" },
     // Search Console / Yandex Webmaster ownership (set the tokens in the hosting env)
     verification: {
@@ -53,8 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9fcfa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0e0d" },
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.paper },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.paperDark },
   ],
 }
 
@@ -66,9 +70,16 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${onest.variable} ${unbounded.variable} h-full antialiased`}
+      className={`${onest.variable} ${martian.variable} ${unbounded.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+        {/* the companion switched off on this device (Settings): hide it before the first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("streakly:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
+          }}
+        />
+        <CharacterPref />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}
         <a
           href="#main"

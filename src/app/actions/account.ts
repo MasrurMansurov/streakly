@@ -1,5 +1,6 @@
 "use server"
 
+import { BRAND_SLUG } from "@/lib/brand"
 import { updateTag } from "next/cache"
 
 import { getActionT } from "@/i18n/server"
@@ -65,7 +66,7 @@ export async function exportMyEvents(): Promise<JsonExportResult> {
       events: events.map((e) => ({ habit_id: e.habit_id, day: e.day, kind: e.kind, source: e.source, at: e.created_at })),
     }
     const today = new Date().toISOString().slice(0, 10)
-    return { ok: true, filename: `streakly-${today}.json`, json: JSON.stringify(body, null, 2) }
+    return { ok: true, filename: `${BRAND_SLUG}-${today}.json`, json: JSON.stringify(body, null, 2) }
   } catch (e) {
     console.error("json export failed", e instanceof Error ? e.message : e)
     return { ok: false, error: t.common.somethingWrong }
@@ -147,7 +148,7 @@ export async function exportMyData(): Promise<ExportResult> {
 
     const today = new Date().toISOString().slice(0, 10)
     // BOM so Excel opens UTF-8 (Cyrillic) correctly
-    return { ok: true, filename: `streakly-${today}.csv`, csv: "﻿" + toCsv(rows) }
+    return { ok: true, filename: `${BRAND_SLUG}-${today}.csv`, csv: "﻿" + toCsv(rows) }
   } catch (e) {
     console.error("export failed", e instanceof Error ? e.message : e)
     return { ok: false, error: t.common.somethingWrong }

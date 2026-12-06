@@ -219,7 +219,7 @@ export function RemindersCard({ initial }: { initial: ReminderSettings }) {
                   onClick={() => changeTime(time)}
                   className={cn(
                     "group flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition outline-none",
-                    "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
+                    "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
                     selected && "border-primary bg-primary/5 ring-1 ring-primary"
                   )}
                 >

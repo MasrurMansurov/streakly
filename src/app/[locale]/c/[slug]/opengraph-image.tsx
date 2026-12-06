@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import { connection } from "next/server"
 
@@ -6,7 +7,7 @@ import { CellStrip } from "@/lib/og/cells"
 import { OG_HEADING, OG_TEXT, ogFonts } from "@/lib/og/fonts"
 import { LOGO } from "@/lib/og/logo"
 
-export const alt = "January: never miss twice — an open habit challenge in Streakly"
+export const alt = `January: never miss twice — an open habit challenge in ${BRAND_NAME}`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -28,19 +29,19 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#110f0c",
+          color: "#f2f0ec",
           fontFamily: OG_TEXT,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a1a1aa" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
           <img src={LOGO} width={48} height={48} alt="" />
-          Streakly
+          {BRAND_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
           <div style={{ fontFamily: OG_HEADING, fontSize: 64, lineHeight: 1.1, letterSpacing: -1 }}>{t.openChallenge.title}</div>
           <CellStrip cells={MONTH} />
-          <div style={{ fontSize: 32, color: "#a1a1aa" }}>{t.openChallenge.dates}</div>
+          <div style={{ fontSize: 32, color: "#a8a49c" }}>{t.openChallenge.dates}</div>
         </div>
       </div>
     ),

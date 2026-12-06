@@ -28,7 +28,7 @@ export function Closing({ locale }: { locale: Locale }) {
   return (
     <div className="mx-auto grid max-w-3xl gap-10 px-4 pt-24 pb-20">
       <div className="grid gap-4">
-        <h2 id="closing-title" className="font-brand text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
+        <h2 id="closing-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
           {typo(locale, c.title)}
         </h2>
         <div className="grid max-w-prose gap-3 leading-relaxed">

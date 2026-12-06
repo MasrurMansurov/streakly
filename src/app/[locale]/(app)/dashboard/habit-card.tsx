@@ -1,6 +1,6 @@
 "use client"
 
-import { ArchiveIcon, BellIcon, CheckIcon, LockIcon, ClockArrowUpIcon, GraduationCapIcon, RotateCcwIcon, FlameIcon, SnowflakeIcon, TreePalmIcon, WrenchIcon, MessageSquarePlusIcon, StickyNoteIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ArchiveIcon, BellIcon, CheckIcon, LockIcon, ClockArrowUpIcon, GraduationCapIcon, RotateCcwIcon, SnowflakeIcon, TreePalmIcon, WrenchIcon, MessageSquarePlusIcon, StickyNoteIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { useState, useTransition, type ReactNode, useMemo } from "react"
 import { toast } from "sonner"
 
@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils"
 import { HabitFormDialog } from "./habit-form-dialog"
 
 import { HabitSteps } from "./habit-steps"
+import { StreakGlyph } from "@/components/streak-glyph"
 
 type Props = {
   habit: Habit
@@ -148,18 +149,27 @@ export function HabitCard({
           aria-label={doneToday && !miniToday ? t.habit.markUndone(habit.name) : t.habit.markDone(habit.name)}
           title={miniToday ? t.habit.miniDoneHint : undefined}
           className={cn(
-            "relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90",
-            doneToday
-              ? cn(color.dot, "border-transparent text-white", miniToday && "opacity-55")
-              : "border-muted-foreground/30 hover:border-muted-foreground/60"
+            // today's cell: the same rounded square as the symbol and the week strip
+            "relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border-2 transition-[border-color,transform] duration-(--duration-fast) active:scale-95",
+            doneToday ? "border-transparent text-white dark:text-background" : "border-input hover:border-foreground/50"
           )}
         >
+          {/* the signature moment: the cell fills from its center (instant with reduced motion) */}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-0 transition-[transform,opacity] duration-(--duration-base) ease-(--ease-out-soft)",
+              color.dot,
+              doneToday ? "scale-100 opacity-100" : "scale-0 opacity-0",
+              miniToday && "opacity-55"
+            )}
+          />
           <CheckIcon
             key={bursts}
+            strokeWidth={2.75}
             className={cn(
-              "size-5 transition",
-              doneToday ? "opacity-100" : "opacity-0",
-              bursts > 0 && doneToday && "motion-safe:animate-pop"
+              "relative size-5 transition-opacity delay-75 duration-(--duration-fast)",
+              doneToday ? "opacity-100" : "opacity-0"
             )}
           />
           {/* confetti only when the check-in reaches a milestone (7, 30, 66, 100, 365) */}
@@ -223,8 +233,8 @@ export function HabitCard({
             </p>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground">
-            <span className={cn("inline-flex items-center gap-1 font-medium", streak.current > 0 && color.text)}>
-              <FlameIcon className={cn("size-3.5", streak.current === 0 ? "text-muted-foreground/60" : "text-streak")} />
+            <span className={cn("inline-flex items-center gap-1 font-medium", streak.current > 0 && "text-foreground")}>
+              <StreakGlyph empty={streak.current === 0} className={cn("size-3.5", streak.current === 0 ? "text-muted-foreground/60" : "text-streak")} />
               {/* no big "0": a broken streak reads as a fresh start, the record stays next to it */}
               {streak.current === 0 && streak.best > 0 ? t.habit.startToday : t.habit.streak(streak.current, streak.unit)}
             </span>
@@ -244,7 +254,7 @@ export function HabitCard({
               </span>
             )}
             <span>
-              {t.habit.best}: {streak.best}
+              {t.habit.best}: <span className="font-data">{streak.best}</span>
             </span>
           </div>
         </div>
@@ -422,7 +432,7 @@ export function HabitCard({
               </span>
               <span
                 className={cn(
-                  "flex h-6 w-full items-center justify-center rounded-md transition group-enabled:group-hover:opacity-80",
+                  "flex h-7 w-full items-center justify-center rounded-[7px] transition group-enabled:group-hover:opacity-80",
                   isDone
                     ? cn(color.soft, color.text, isMini && "opacity-60")
                     : isPaused

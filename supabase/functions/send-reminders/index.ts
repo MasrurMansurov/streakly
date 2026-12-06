@@ -1,4 +1,4 @@
-// Streakly reminders: sends a Web Push notification to users who still have
+// Daylab reminders: sends a Web Push notification to users who still have
 // habits due today, at their chosen local time — plus a separate push for each
 // habit that has its own reminder time.
 //
@@ -11,7 +11,7 @@
 //   - setup / diagnostics       → { action: "setup" | "selftest" | "send", dryRun? }  auth: x-cron-token
 //
 // The daily push also carries:
-//   - Streakly Lab: during an experiment's season, every evening — even with
+//   - Lab: during an experiment's season, every evening — even with
 //     nothing due — tonight's condition and, if this morning isn't rated yet,
 //     a nudge to rate it (that rating is the result of last night).
 //   - Fresh start: on the 1st of a month (and 1 January), a habit that went
@@ -23,7 +23,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import postgres from "npm:postgres@3.4.5"
 import webpush from "npm:web-push@3.6.7"
 
-import { LAB_TONIGHT_B, tonight } from "./lab.ts"
+import { BRAND_NAME, LAB_TONIGHT_B, tonight } from "./lab.ts"
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 })
 const SITE_URL = "https://streakly-pied-six.vercel.app"
@@ -169,7 +169,7 @@ const TEXT = {
     title: "Keep your streak alive",
     one: (name: string) => `“${name}” is still waiting for you today.`,
     many: (n: number, names: string) => `${n} habits left today: ${names}`,
-    testTitle: "Streakly",
+    testTitle: BRAND_NAME,
     testBody: "Reminders are on. See you tonight.",
     riskTitle: (n: number) => `Your ${n}-day streak is at risk`,
     risk: (name: string, n: number) => `“${name}” — ${n} days in a row. One check-in today keeps it going.`,
@@ -203,7 +203,7 @@ const TEXT = {
     one: (name: string) => `«${name}» ещё ждёт вас сегодня.`,
     many: (n: number, names: string) =>
       `На сегодня ${ruPlural(n, "осталась", "осталось", "осталось")} ${n} ${ruPlural(n, "привычка", "привычки", "привычек")}: ${names}`,
-    testTitle: "Streakly",
+    testTitle: BRAND_NAME,
     testBody: "Напоминания включены. До вечера.",
     riskTitle: (n: number) => `Серия ${n} ${ruPlural(n, "день", "дня", "дней")} под угрозой`,
     risk: (name: string, n: number) => `«${name}» — ${n} ${ruPlural(n, "день", "дня", "дней")} подряд. Одна отметка сегодня — и серия продолжится.`,

@@ -256,7 +256,7 @@ export function HabitFormDialog({ open, onOpenChange, habit }: Props) {
                         aria-label={t.habitForm.colors[c] ?? c}
                         onClick={() => field.onChange(c)}
                         className={cn(
-                          "flex size-8 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-background transition",
+                          "flex size-8 items-center justify-center rounded-full text-white dark:text-background ring-offset-2 ring-offset-background transition",
                           habitColor(c).dot,
                           selected && cn("ring-2", habitColor(c).ring)
                         )}

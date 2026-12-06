@@ -120,11 +120,11 @@ export async function updateSession(request: NextRequest) {
   if (isSignedIn && AUTH_PAGES.includes(path)) return redirectTo("/dashboard")
 
   // A signed-in person opening the site (or the logo) goes straight to Today — the
-  // landing page sells Streakly to people who don't have it yet. Temporary (307) and
+  // landing page sells Daylab to people who don't have it yet. Temporary (307) and
   // never cached: anonymous visitors and search engines carry no session cookie, never
   // reach this branch and keep getting the static landing page from the CDN.
-  // Demo guests stay (they may want to read about Streakly and sign up), and "?home"
-  // lets a signed-in person open the landing page on purpose ("About Streakly").
+  // Demo guests stay (they may want to read about Daylab and sign up), and "?home"
+  // lets a signed-in person open the landing page on purpose ("About Daylab").
   if (isSignedIn && data?.claims?.is_anonymous !== true && path === "/" && !request.nextUrl.searchParams.has("home")) {
     const redirect = redirectTo("/dashboard")
     redirect.headers.set("Cache-Control", "private, no-store")

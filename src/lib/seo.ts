@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "./brand"
 import type { Metadata } from "next"
 
 import { GUIDE_SLUGS } from "@/content/habit-guides"
@@ -55,13 +56,13 @@ export function alternatesFor(locale: Locale, path: string): Metadata["alternate
 export function openGraphFor(locale: Locale, path: string, image = `/${locale}/opengraph-image`): NonNullable<Metadata["openGraph"]> {
   return {
     url: `/${locale}${path}`,
-    siteName: "Streakly",
+    siteName: BRAND_NAME,
     type: "website",
     locale: locale === "ru" ? "ru_RU" : "en_US",
     alternateLocale: locales.filter((l) => l !== locale).map((l) => (l === "ru" ? "ru_RU" : "en_US")),
     // setting openGraph on a page drops the inherited (and its own file-based) image, so name it
     // explicitly: the default one, or the page's own (profiles pass theirs)
-    images: [{ url: image, width: 1200, height: 630, alt: "Streakly" }],
+    images: [{ url: image, width: 1200, height: 630, alt: BRAND_NAME }],
   }
 }
 

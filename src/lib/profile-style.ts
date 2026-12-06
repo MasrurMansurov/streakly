@@ -1,24 +1,24 @@
 /** Presets for profile customization (the database only accepts these keys). */
 
 /**
- * Banners: one flat, deep color with Streakly's own motif — a strip of
+ * Banners: one flat, deep, muted color with Daylab's own motif — a strip of
  * activity cells, like a stretch of the heatmap — instead of rainbow gradients.
  * Keys are stored in the database, so they stay as they are.
  */
 export const BANNERS = {
-  aurora: "#0b5d45",
-  forest: "#35591f",
-  ocean: "#0c4a6e",
-  sunset: "#9a3412",
-  berry: "#831843",
-  ember: "#854d0e",
-  midnight: "#1e293b",
-  mono: "#27272a",
+  aurora: "#1c4732",
+  forest: "#2f4423",
+  ocean: "#144356",
+  sunset: "#5f2c1a",
+  berry: "#5a2c3c",
+  ember: "#54360b",
+  midnight: "#313f4d",
+  mono: "#3f3d38",
   // surprise rewards (lib comment below): not offered until someone has them
-  harbor: "#115e59",
-  plum: "#581c87",
-  cocoa: "#57381f",
-  ink: "#1e1b4b",
+  harbor: "#174543",
+  plum: "#473455",
+  cocoa: "#4e3829",
+  ink: "#353c52",
 } as const
 
 // a fixed, irregular "activity" pattern (opacity per cell), 12 columns × 4 rows
@@ -46,19 +46,20 @@ export function bannerBackground(key: BannerKey): string {
   return `linear-gradient(90deg, ${base} 20%, ${base}00 80%), ${PATTERN} 12px 12px / auto repeat, ${base}`
 }
 
+/** Accent colors (keys are stored): muted, one lightness, ≥ 3:1 as a ring on paper and on the dark card. */
 export const ACCENTS = {
-  emerald: "#10b981",
-  sky: "#0ea5e9",
-  violet: "#8b5cf6",
-  rose: "#f43f5e",
-  amber: "#f59e0b",
-  orange: "#f97316",
-  teal: "#14b8a6",
-  slate: "#64748b",
+  emerald: "#54915d",
+  sky: "#4d88a9",
+  violet: "#8874ae",
+  rose: "#b96365",
+  amber: "#a8742a",
+  orange: "#b86838",
+  teal: "#3f9086",
+  slate: "#838078",
   // surprise rewards
-  lime: "#65a30d",
-  fuchsia: "#c026d3",
-  indigo: "#6366f1",
+  lime: "#718b3d",
+  fuchsia: "#a5679f",
+  indigo: "#707cb6",
 } as const
 
 /**
