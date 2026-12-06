@@ -4,7 +4,6 @@ import { useSyncExternalStore } from "react"
 
 import { DayCharacter } from "@/components/day-character"
 import { Card, CardContent } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useI18n } from "@/i18n/client"
 
@@ -46,10 +45,10 @@ export function CharacterCard() {
           <DayCharacter pose="open" size={36} className="day-character-preview" />
         </span>
         <div className="grid flex-1 gap-1">
-          <Label htmlFor="character-switch">{t.settings.character}</Label>
+          <p className="text-sm font-medium">{t.settings.character}</p>
           <p className="text-sm text-muted-foreground">{t.settings.characterHint}</p>
         </div>
-        <Switch id="character-switch" checked={on} onCheckedChange={set} />
+        <Switch id="character-switch" aria-label={t.settings.character} checked={on} onCheckedChange={set} />
       </CardContent>
     </Card>
   )

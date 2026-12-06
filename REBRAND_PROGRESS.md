@@ -142,6 +142,7 @@ Known exceptions (by design, not text):
 - `border` (hairlines between rows) is decorative; form fields use `input` (≥ 3.1:1).
 - `heat-1`/`heat-2` (the lighter heatmap steps) and `missed` are below 3:1. The count is always also given in text (tooltip/label), so color is never the only carrier (WCAG 1.4.1).
 - Habit colors: dot ≥ 3.8:1 (light) / 7.3:1 (dark), ink text ≥ 6.5:1.
+- The check mark on a filled check-in cell (habit color): white on the light dot ≥ 3.78:1; in dark mode the mark is the paper color (#110f0c) on the dot, ≥ 7.9:1 (white there was 2.2:1 — fixed).
 
 ## Screens checklist (phase 4)
 - [x] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, header, bottom nav, footer
@@ -172,7 +173,7 @@ Commits on `rebrand`: c0abb20 (phase 3), 93a8509 (name, shared, Today, check-in)
 - `npx eslint src e2e rebrand scripts` → no output (clean). (`npm run lint` on the whole tree also lints Playwright trace artifacts in test-results/ when a run left them — not source.)
 - `npm run lint:design` → clean. `npx vitest run` → 203 passed.
 - `npm run build` → success (routes incl. /favicon.ico, /icon.svg, /apple-icon.png, /manifest.webmanifest).
-- `npx playwright test` (full e2e, production build) → 120 passed.
+- `npx playwright test` (full e2e, production build) → see the final run below (121 tests incl. the new `e2e/companion.spec.ts`).
 - Built HTML: title "… — Daylab", application-name, apple-mobile-web-app-title, og:site_name, og:image (+ alt), twitter:* all Daylab; theme-color #fbfaf7 / #110f0c; icon links favicon.ico (48), icon.svg, apple-touch-icon 180. Manifest name "Daylab — habits, honestly", colors paper. OG images render (dark paper, moss, clay Lab nights).
 - Screenshots: `rebrand/screenshots/before/` and `rebrand/screenshots/after/` — 120 each (13 public + 7 app routes × 375/768/1440 × light/dark). Local only (git-ignored, ~40 MB).
 
@@ -183,3 +184,11 @@ Commits on `rebrand`: c0abb20 (phase 3), 93a8509 (name, shared, Today, check-in)
 - URLs: `streakly-pied-six.vercel.app` (SITE_URL, README links, IndexNow workflow, push VAPID subject), GitHub `MasrurMansurov/streakly`.
 - History: report file names (`reports/… Streakly.md`), `social/posts.md`, `docs/directories.md`, growth-plan history, README "Formerly Streakly".
 - `supabase/functions/send-reminders`: brand constant changed on the branch, **not deployed** (pilot freeze window: deploy before ~22 Dec or after 2 Feb, on the founder's word).
+
+## Final fixes after review (2026-12-07)
+- Martian Mono loaded as the variable font (weights 100–800): bold numbers were faux-bold with only 400/500.
+- The check on a filled check-in cell is paper-colored in dark mode (white was 2.2:1 on the light dark-mode dot).
+- The companion switch: a client fallback (`components/character-pref.tsx`) — client-rendered pages (the 404 shell) never ran the pre-paint script. Caught by the new e2e test.
+- The new switch has an accessible name (it had none).
+- Checked on screen with test data (removed after): the January pilot mid-season (three night states distinguishable in both themes), the share card and the year recap image.
+- "After" screenshots were taken before these four fixes; they don't change layout.

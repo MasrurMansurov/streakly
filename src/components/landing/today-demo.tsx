@@ -61,7 +61,7 @@ export function TodayDemo() {
                   onClick={() => toggle(i)}
                   className={cn(
                     "relative flex size-10 shrink-0 items-center justify-center rounded-[12px] border-2 transition-[background-color,border-color,transform] duration-200 ease-out active:scale-90",
-                    isDone ? cn("border-transparent text-white", h.color) : "border-input hover:border-foreground/50"
+                    isDone ? cn("border-transparent text-white dark:text-background", h.color) : "border-input hover:border-foreground/50"
                   )}
                 >
                   <CheckIcon

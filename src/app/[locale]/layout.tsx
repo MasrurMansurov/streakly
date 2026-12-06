@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next"
 import { Martian_Mono, Onest, Unbounded } from "next/font/google"
 import { notFound } from "next/navigation"
 
+import { CharacterPref } from "@/components/character-pref"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AttributionCapture } from "@/components/attribution"
 import { DayRollover } from "@/components/day-rollover"
@@ -25,7 +26,7 @@ import "../globals.css"
 // Onest for all text (drawn for Latin and Cyrillic, tabular figures)
 const onest = Onest({ variable: "--font-sans", subsets: ["latin", "cyrillic"] })
 // Martian Mono for numbers, dates and Lab data: fixed-width digits, a quiet "lab notebook" voice
-const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin", "cyrillic"], weight: ["400", "500"] })
+const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin", "cyrillic"] })
 // Unbounded draws only the "daylab" wordmark (one weight, Latin)
 const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["600"] })
 
@@ -78,6 +79,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
             __html: `try{if(localStorage.getItem("streakly:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
           }}
         />
+        <CharacterPref />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}
         <a
           href="#main"

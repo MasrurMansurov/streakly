@@ -151,7 +151,7 @@ export function HabitCard({
           className={cn(
             // today's cell: the same rounded square as the symbol and the week strip
             "relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border-2 transition-[border-color,transform] duration-(--duration-fast) active:scale-95",
-            doneToday ? "border-transparent text-white" : "border-input hover:border-foreground/50"
+            doneToday ? "border-transparent text-white dark:text-background" : "border-input hover:border-foreground/50"
           )}
         >
           {/* the signature moment: the cell fills from its center (instant with reduced motion) */}
