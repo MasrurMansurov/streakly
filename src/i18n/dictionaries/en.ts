@@ -147,7 +147,7 @@ export const en = {
     closing: {
       title: `Who builds ${BRAND_NAME}`,
       note: [
-        `I'm Masrur, and I make ${BRAND_NAME}. I use Claude to build this.`,
+        `I'm Masrur, and I make ${BRAND_NAME}.`,
         "It's built around one idea: a missed day shouldn't wipe out a month. A freeze covers it, and you can repair yesterday.",
         "If something breaks or you have an idea, open an issue on GitHub.",
       ],
