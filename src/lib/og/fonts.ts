@@ -26,10 +26,14 @@ export async function ogFonts() {
     { name: "Onest Cyrillic", data: onestCyr400, weight: 400 as const, style: "normal" as const },
     { name: "Onest", data: onest700, weight: 700 as const, style: "normal" as const },
     { name: "Onest Cyrillic", data: onestCyr700, weight: 700 as const, style: "normal" as const },
+    // headings: the renderer's fallback to the Cyrillic file ignores the weight and took the 400
+    // one, so the bold faces get families of their own (OG_HEADING)
+    { name: "Onest Bold", data: onest700, weight: 700 as const, style: "normal" as const },
+    { name: "Onest Cyrillic Bold", data: onestCyr700, weight: 700 as const, style: "normal" as const },
   ]
 }
 
 /** Headings are Onest, like the app; Unbounded is the wordmark face only (kept loaded for it) */
-export const OG_HEADING = "Onest, 'Onest Cyrillic'"
+export const OG_HEADING = "'Onest Bold', 'Onest Cyrillic Bold'"
 export const OG_WORDMARK = "Unbounded, 'Unbounded Cyrillic'"
 export const OG_TEXT = "Onest, 'Onest Cyrillic'"
