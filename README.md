@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/checkin.gif" alt="Checking off a habit: the streak grows from 39 to 40 days" width="72%" />
+  <img src="docs/screenshots/checkin.gif" alt="Checking off a habit: today's cell fills and the streak grows from 8 to 9 days" width="72%" />
 </p>
 
 <p align="center">
@@ -96,6 +96,10 @@ Insights find patterns in what already happened; they can't say what causes what
 person, by doing what a clinical trial does: a coin decides.
 
 The first experiment runs in January 2027: **[does sleeping with your phone outside the bedroom change your morning energy?](https://streakly-pied-six.vercel.app/en/lab/phone-night)**
+
+<p align="center">
+  <img src="docs/screenshots/lab.png" alt="The January experiment page: the question, how it works, two kinds of nights" width="72%" />
+</p>
 
 - **Randomized nights.** 31 nights in pairs, half "as usual", half "phone outside the bedroom". The layout comes from a seed the database makes when you join, so nobody picks a favourable one. Today tells you each evening, and so does the evening push if reminders are on.
 - **No new chore.** The result is the energy rating you give the next morning (one tap on Today).
